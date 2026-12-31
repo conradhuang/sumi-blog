@@ -7,6 +7,14 @@
     <language>zh-TW</language>
     <atom:link href="https://blog.secondbrain.one/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>關於 Google 的 Hydrogen、Carbon 模型資料外洩</title>
+      <link>https://blog.secondbrain.one/blog/google-hydrogen-carbon</link>
+      <guid isPermaLink="true">https://blog.secondbrain.one/blog/google-hydrogen-carbon</guid>
+      <pubDate>Wed, 30 Dec 2026 08:00:00 GMT</pubDate>
+      <category>notes</category>
+      <description>今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參</description>
+    </item>
+    <item>
       <title>測試文章</title>
       <link>https://blog.secondbrain.one/blog/20261228-dfcda4</link>
       <guid isPermaLink="true">https://blog.secondbrain.one/blog/20261228-dfcda4</guid>

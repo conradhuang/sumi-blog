@@ -1071,6 +1071,148 @@ if (publishSection) {
   });
 }
 
+// 12b. One-Click Full Migration Import (/settings#migration)
+const migrationSection = document.getElementById('migration');
+if (migrationSection) {
+  const form = document.getElementById('migrationImportForm');
+  const fileInput = document.getElementById('migrationFileInput');
+  const confirmBox = document.getElementById('migrationConfirmCheckbox');
+  const importBtn = document.getElementById('migrationImportBtn');
+  const progressBar = document.getElementById('migrationUploadProgress');
+  const okBox = document.getElementById('migrationActionOk');
+  const errBox = document.getElementById('migrationActionErr');
+  const maxUploadBytes = Number(form?.getAttribute('data-max-bytes')) || 1024 * 1024 * 1024;
+  const setMigMsg = (type, msg) => {
+    if (okBox) {
+      okBox.hidden = type !== 'ok' || !msg;
+      if (type === 'ok') okBox.textContent = msg || '';
+    }
+    if (errBox) {
+      errBox.hidden = type !== 'error' || !msg;
+      if (type === 'error') errBox.textContent = msg || '';
+    }
+    if (msg) showToast(msg);
+  };
+
+  // Show persisted post-reload import summary so warnings remain readable after reload
+  try {
+    const savedMsg = sessionStorage.getItem('pob:migration-result');
+    if (savedMsg) {
+      sessionStorage.removeItem('pob:migration-result');
+      setMigMsg('ok', savedMsg);
+    }
+  } catch {}
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const file = fileInput?.files?.[0];
+    if (!file) {
+      setMigMsg('error', '請先選擇要匯入的 .tar.gz 遷移壓縮檔。');
+      return;
+    }
+    if (file.size === 0) {
+      setMigMsg('error', '選取的檔案為空，請確認遷移檔完整。');
+      return;
+    }
+    if (file.size > maxUploadBytes) {
+      setMigMsg('error', `選取的檔案超過單檔上限（${Math.round(maxUploadBytes / (1024 * 1024))} MB）。`);
+      return;
+    }
+    if (!confirmBox?.checked) {
+      setMigMsg('error', '請先勾選確認覆蓋現有資料。');
+      return;
+    }
+    if (!confirm(`確定要用「${file.name}」覆蓋並還原這台 Sumi 的全部文章、媒體與筆記嗎？`)) {
+      return;
+    }
+
+    const prevLabel = importBtn?.textContent || '📥 一鍵匯入並還原全部資料';
+    if (importBtn) {
+      importBtn.disabled = true;
+      importBtn.textContent = '準備上傳…';
+    }
+    if (fileInput) fileInput.disabled = true;
+    if (confirmBox) confirmBox.disabled = true;
+    if (progressBar) {
+      progressBar.hidden = false;
+      progressBar.value = 0;
+    }
+    setMigMsg('', '');
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/migration/import', true);
+    xhr.timeout = 0;
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.setRequestHeader('X-Sumi-Migration-Import', '1');
+    xhr.setRequestHeader('X-Sumi-Confirm-Replace', '1');
+
+    xhr.upload.addEventListener('progress', (ev) => {
+      if (ev.lengthComputable && ev.total > 0) {
+        const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+        if (progressBar) progressBar.value = pct;
+        if (importBtn) importBtn.textContent = pct >= 99 ? '正在驗證並還原全站資料…' : `上傳中 ${pct}%…`;
+      } else if (importBtn) {
+        importBtn.textContent = '正在上傳並還原…';
+      }
+    });
+
+    const restoreControls = () => {
+      if (importBtn) {
+        importBtn.disabled = false;
+        importBtn.textContent = prevLabel;
+      }
+      if (fileInput) fileInput.disabled = false;
+      if (confirmBox) confirmBox.disabled = false;
+      if (progressBar) progressBar.hidden = true;
+    };
+
+    xhr.addEventListener('load', () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText || '{}');
+      } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.ok) {
+        if (progressBar) progressBar.value = 100;
+        const r = data.restored || {};
+        const notes = [];
+        if (r.shareLinksSkippedPasscode) {
+          notes.push(`已基於安全略過 ${r.shareLinksSkippedPasscode} 條含密碼的 /s/ 短連結`);
+        }
+        if (Array.isArray(r.tokenReentryHints) && r.tokenReentryHints.length) {
+          notes.push(`請按需補填 Token 以重新啟用：${r.tokenReentryHints.join('、')}`);
+        }
+        const suffix = notes.length ? `（${notes.join('；')}）` : '';
+        const summaryMsg = `匯入完成！已還原 ${r.docs ?? 0} 篇文章、${r.uploadFiles ?? 0} 個媒體檔、${r.annotations ?? 0} 則批註、${r.editorDrafts ?? 0} 份草稿${suffix}`;
+        try {
+          sessionStorage.setItem('pob:migration-result', summaryMsg);
+        } catch {}
+        setMigMsg('ok', `${summaryMsg}，正在重新整理頁面…`);
+        setTimeout(() => window.location.reload(), 900);
+      } else {
+        restoreControls();
+        setMigMsg('error', data.error || `匯入失敗（HTTP ${xhr.status}）`);
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      restoreControls();
+      setMigMsg('error', '網路連線異常，無法完成全站匯入。');
+    });
+
+    xhr.addEventListener('timeout', () => {
+      restoreControls();
+      setMigMsg('error', '上傳逾時，請檢查連線後再試。');
+    });
+
+    xhr.addEventListener('abort', () => {
+      restoreControls();
+      setMigMsg('error', '已取消匯入。');
+    });
+
+    xhr.send(file);
+  });
+}
+
 // 13. Static GitHub Pages client-side ?tag= filtering for /blog and /tags
 if (BOOT.staticMode) {
   const staticList = document.querySelector('[data-static-tag-list]');
