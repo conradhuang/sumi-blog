@@ -1,0 +1,1088 @@
+/* ==========================================================================
+   Private Oil Book — 6 Elevated Reading Themes & Layout Architectures
+   Default: `kyoto-codex` (京都宣紙 · 邊注卷軸)
+   Presets: kyoto-codex | swiss-monograph | botanical-sanctuary |
+            midnight-deck | literary-folio | warm-paper (original classic)
+   ========================================================================== */
+
+/* --- 0. Shared Theme Picker UI, Reader Width Steps & Focus Mode --- */
+:root {
+  --reader-max-width: 780px;
+}
+html[data-reader-width="narrow"] { --reader-max-width: 600px; }
+html[data-reader-width="medium"] { --reader-max-width: 780px; }
+html[data-reader-width="wide"] { --reader-max-width: 1020px; }
+
+.style-picker-wrap {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .style-picker-wrap.desktop-only-action {
+    display: inline-flex;
+  }
+}
+.style-picker-trigger {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.style-picker-trigger:hover {
+  border-color: var(--line-strong);
+  background: var(--hover);
+}
+.style-trigger-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+.style-picker-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 226px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--page-sheet);
+  box-shadow: var(--shadow-float);
+  z-index: 88;
+}
+.style-picker-popover[hidden] { display: none; }
+.style-picker-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t3);
+  padding: 2px 6px 8px;
+}
+.style-picker-list,
+.mobile-style-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.mobile-style-section {
+  padding: 4px 0;
+}
+.mobile-style-heading {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t3);
+  padding: 4px 12px 8px;
+}
+.mobile-style-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 4px;
+}
+.style-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.style-opt:hover {
+  background: var(--hover);
+}
+.style-opt.is-active {
+  background: var(--note-bg);
+  border-color: var(--amber);
+  font-weight: 600;
+}
+.style-opt-dots {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.style-opt-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  display: inline-block;
+}
+.style-opt-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Reader width & Focus mode */
+.reader-margin-rail {
+  display: none;
+}
+.zen-toc-trigger {
+  display: none;
+}
+#focusModeBtn.is-active {
+  background: var(--note-bg);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+body.focus-mode .home-header,
+body.focus-mode .reader-toc-rail,
+body.focus-mode .reader-margin-rail,
+body.focus-mode .reader-mobile-bar {
+  opacity: 0.14;
+  transition: opacity 200ms var(--ease);
+}
+body.focus-mode .home-header:hover,
+body.focus-mode .reader-toc-rail:hover,
+body.focus-mode .reader-margin-rail:hover,
+body.focus-mode .reader-mobile-bar:hover {
+  opacity: 1;
+}
+
+/* Desktop width response across all styles */
+@media (min-width: 1120px) {
+  .reader-layout {
+    grid-template-columns: 212px minmax(0, var(--reader-max-width));
+    justify-content: center;
+  }
+  html[data-reader-width="wide"] .home-shell {
+    max-width: 1360px;
+  }
+}
+
+/* Shared Right Margin Notes Rail styling (activated on kyoto-codex & midnight-deck >= 1240px) */
+.margin-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t3);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.margin-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.margin-rail-list .note-item-card {
+  padding: 12px;
+  font-size: 13px;
+}
+.margin-rail-list .note-item-card.is-pulse {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px var(--hl-bg);
+}
+
+/* ==========================================================================
+   01. KYOTO CODEX — 京都宣紙 · 邊注卷軸 (NEW DEFAULT)
+   ========================================================================== */
+html[data-style="kyoto-codex"] {
+  --paper: #f6f4ee;
+  --surface: #fcfbf8;
+  --page-sheet: #fcfbf8;
+  --cover-bg: #ebe7dc;
+  --ink: #1c1e1c;
+  --t2: #4b504d;
+  --t3: #6e736f;
+  --line: #dfdcd2;
+  --line-strong: #c6c1b4;
+  --yellow: #264b5d;
+  --amber: #264b5d;
+  --amber-soft: #d9e4e8;
+  --note-bg: #f1f5f4;
+  --hover: #ece9df;
+  --audio-border: #8fa9b4;
+  --hl-bg: rgba(38, 75, 93, 0.15);
+  --hl-bg-hover: rgba(38, 75, 93, 0.25);
+  --hl-ink: #152126;
+  --hl-link: #1c4152;
+  --tl-guide: #264b5d;
+  --tl-blog: #b23a2b;
+  --shadow-card: 0 1px 0 rgba(28, 30, 28, 0.06);
+}
+html[data-style="kyoto-codex"][data-theme="dark"] {
+  --paper: #121413;
+  --surface: #1b1f1d;
+  --page-sheet: #181b1a;
+  --cover-bg: #222724;
+  --ink: #e8e4da;
+  --t2: #b6b1a6;
+  --t3: #8c887e;
+  --line: #2a2f2c;
+  --line-strong: #3d4440;
+  --yellow: #82b3ca;
+  --amber: #82b3ca;
+  --amber-soft: #1f333d;
+  --note-bg: #1b2325;
+  --hover: #232926;
+  --audio-border: #4a6b7a;
+  --hl-bg: rgba(130, 179, 202, 0.24);
+  --hl-bg-hover: rgba(130, 179, 202, 0.36);
+  --hl-ink: #f1f7fa;
+  --hl-link: #a9d5e8;
+  --tl-guide: #82b3ca;
+  --tl-blog: #e07668;
+}
+html[data-style="kyoto-codex"] body {
+  background-image: radial-gradient(rgba(38, 75, 93, 0.04) 1px, transparent 0);
+  background-size: 26px 26px;
+}
+html[data-style="kyoto-codex"] .reader-paper {
+  border-radius: 4px;
+  border-top: 3px solid var(--amber);
+}
+html[data-style="kyoto-codex"] .shelf-book-card,
+html[data-style="kyoto-codex"] .timeline-card {
+  border-radius: 4px;
+}
+html[data-style="kyoto-codex"] mark.pob-highlight {
+  border-bottom: 1.5px solid var(--amber);
+}
+html[data-style="kyoto-codex"] .long-form {
+  line-height: 1.92;
+  letter-spacing: 0.018em;
+}
+@media (min-width: 1240px) {
+  html[data-style="kyoto-codex"] .home-shell {
+    max-width: 1380px;
+  }
+  html[data-style="kyoto-codex"] .reader-layout {
+    grid-template-columns: 196px minmax(0, var(--reader-max-width)) 244px;
+    gap: 36px;
+  }
+  html[data-style="kyoto-codex"] .reader-layout.is-readonly-reader {
+    grid-template-columns: 212px minmax(0, var(--reader-max-width));
+    justify-content: center;
+  }
+  html[data-style="kyoto-codex"] .reader-margin-rail {
+    display: block;
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding-top: 8px;
+  }
+  html[data-style="kyoto-codex"] .margin-rail-list .note-item-card {
+    border-radius: 3px;
+    border-left: 2.5px solid #b23a2b;
+  }
+  html[data-style="kyoto-codex"][data-theme="dark"] .margin-rail-list .note-item-card {
+    border-left-color: #e07668;
+  }
+}
+
+/* ==========================================================================
+   02. SWISS MONOGRAPH — 瑞士建築白 · 建築格線
+   ========================================================================== */
+html[data-style="swiss-monograph"] {
+  --paper: #f2f4f7;
+  --surface: #ffffff;
+  --page-sheet: #ffffff;
+  --cover-bg: #e7ebf0;
+  --ink: #0f1216;
+  --t2: #464e59;
+  --t3: #6c7582;
+  --line: #d6dce4;
+  --line-strong: #b4becb;
+  --yellow: #0047ab;
+  --amber: #0047ab;
+  --amber-soft: #dce8fa;
+  --note-bg: #f3f7fd;
+  --hover: #eaedf2;
+  --audio-border: #0047ab;
+  --hl-bg: rgba(0, 71, 171, 0.14);
+  --hl-bg-hover: rgba(0, 71, 171, 0.24);
+  --hl-ink: #0a1930;
+  --hl-link: #003b8f;
+  --shadow-card: none;
+  --tl-guide: #0047ab;
+  --tl-blog: #d9381e;
+}
+html[data-style="swiss-monograph"][data-theme="dark"] {
+  --paper: #0b0d10;
+  --surface: #151920;
+  --page-sheet: #12151a;
+  --cover-bg: #1a2029;
+  --ink: #eef2f7;
+  --t2: #a5b0bf;
+  --t3: #7a8595;
+  --line: #242b35;
+  --line-strong: #374150;
+  --yellow: #5c9bff;
+  --amber: #5c9bff;
+  --amber-soft: #16263f;
+  --note-bg: #141d2b;
+  --hover: #1d232d;
+  --audio-border: #3a6199;
+  --hl-bg: rgba(92, 155, 255, 0.24);
+  --hl-bg-hover: rgba(92, 155, 255, 0.36);
+  --hl-ink: #f4f8ff;
+  --hl-link: #9cc4ff;
+  --shadow-card: none;
+  --tl-guide: #5c9bff;
+  --tl-blog: #ff6b52;
+}
+html[data-style="swiss-monograph"] .home-header {
+  border-bottom: 2px solid var(--ink);
+}
+html[data-style="swiss-monograph"] .reader-paper,
+html[data-style="swiss-monograph"] .shelf-book-card,
+html[data-style="swiss-monograph"] .timeline-card,
+html[data-style="swiss-monograph"] .settings-card,
+html[data-style="swiss-monograph"] .oil-note,
+html[data-style="swiss-monograph"] .code-card {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-style="swiss-monograph"] .article-title {
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+html[data-style="swiss-monograph"] .long-form pre {
+  background: #10151c;
+  color: #e5ecf4;
+  border-radius: 2px;
+}
+html[data-style="swiss-monograph"] .oil-note {
+  border-left: 4px solid var(--amber);
+}
+html[data-style="swiss-monograph"] .long-form blockquote {
+  border-left: 4px solid #d9381e;
+}
+
+/* ==========================================================================
+   03. BOTANICAL SANCTUARY — 松煙書房 · 沉浸單欄
+   ========================================================================== */
+html[data-style="botanical-sanctuary"] {
+  --paper: #eaf0e8;
+  --surface: #f8fbf7;
+  --page-sheet: #f8fbf7;
+  --cover-bg: #dde8da;
+  --ink: #16241d;
+  --t2: #42574c;
+  --t3: #647a6e;
+  --line: #cfe0ca;
+  --line-strong: #b2cbb0;
+  --yellow: #2d624a;
+  --amber: #2d624a;
+  --amber-soft: #d4e8da;
+  --note-bg: #edf5ea;
+  --hover: #e1ecde;
+  --audio-border: #76a38d;
+  --hl-bg: rgba(134, 186, 128, 0.34);
+  --hl-bg-hover: rgba(134, 186, 128, 0.48);
+  --hl-ink: #112219;
+  --hl-link: #1f543c;
+  --shadow-card: 0 3px 20px rgba(22, 36, 29, 0.055);
+  --tl-guide: #2d624a;
+  --tl-blog: #9c7830;
+}
+html[data-style="botanical-sanctuary"][data-theme="dark"] {
+  --paper: #0e1612;
+  --surface: #18251f;
+  --page-sheet: #15201b;
+  --cover-bg: #1e2d26;
+  --ink: #dde7e0;
+  --t2: #a4b8ac;
+  --t3: #7d9286;
+  --line: #24362e;
+  --line-strong: #354f44;
+  --yellow: #7cc49d;
+  --amber: #7cc49d;
+  --amber-soft: #1d352a;
+  --note-bg: #192821;
+  --hover: #203129;
+  --audio-border: #487860;
+  --hl-bg: rgba(124, 196, 157, 0.25);
+  --hl-bg-hover: rgba(124, 196, 157, 0.38);
+  --hl-ink: #eff8f2;
+  --hl-link: #a5e0be;
+  --tl-guide: #7cc49d;
+  --tl-blog: #d6b267;
+}
+/* Zen single-column centered reader with full width-switch freedom */
+html[data-style="botanical-sanctuary"] .reader-paper {
+  border-radius: 18px;
+}
+html[data-style="botanical-sanctuary"] .article-hero {
+  text-align: center;
+}
+html[data-style="botanical-sanctuary"] .article-hero-pills,
+html[data-style="botanical-sanctuary"] .article-byline,
+html[data-style="botanical-sanctuary"] .article-toolbar,
+html[data-style="botanical-sanctuary"] .audio-hero-bar {
+  justify-content: center;
+}
+@media (min-width: 1120px) {
+  html[data-style="botanical-sanctuary"] .home-shell {
+    max-width: 1260px;
+  }
+  html[data-style="botanical-sanctuary"] .reader-toc-rail {
+    display: none;
+  }
+  html[data-style="botanical-sanctuary"] .zen-toc-trigger {
+    display: inline-flex;
+  }
+  html[data-style="botanical-sanctuary"] .reader-layout {
+    grid-template-columns: minmax(0, calc(var(--reader-max-width) + 96px));
+    justify-content: center;
+  }
+  html[data-style="botanical-sanctuary"] .reader-paper {
+    width: 100%;
+    max-width: calc(var(--reader-max-width) + 96px);
+    margin: 0 auto;
+    transition: max-width 200ms var(--ease);
+  }
+  html[data-style="botanical-sanctuary"] .long-form {
+    max-width: var(--reader-max-width);
+    margin: 0 auto;
+  }
+}
+
+/* ==========================================================================
+   04. MIDNIGHT DECK — 深夜靜讀 · 知識書桌 (OLED Dark-First + Nordic Day)
+   ========================================================================== */
+html[data-style="midnight-deck"] {
+  --paper: #edf1f7;
+  --surface: #fafbfd;
+  --page-sheet: #fafbfd;
+  --cover-bg: #e1e8f3;
+  --ink: #131b2b;
+  --t2: #48556c;
+  --t3: #6c7a92;
+  --line: #d2dbe8;
+  --line-strong: #b4c2d7;
+  --yellow: #2c5cc5;
+  --amber: #2c5cc5;
+  --amber-soft: #dde7fb;
+  --note-bg: #ebf1fb;
+  --hover: #e4eaf4;
+  --audio-border: #6c8cd5;
+  --hl-bg: rgba(230, 180, 80, 0.34);
+  --hl-bg-hover: rgba(230, 180, 80, 0.48);
+  --hl-ink: #141a26;
+  --hl-link: #1f479e;
+  --tl-guide: #2c5cc5;
+  --tl-blog: #b87a14;
+}
+html[data-style="midnight-deck"][data-theme="dark"] {
+  --paper: #0b0e14;
+  --surface: #171e2d;
+  --page-sheet: #121722;
+  --cover-bg: #192131;
+  --ink: #d8dee9;
+  --t2: #9ba8be;
+  --t3: #707e96;
+  --line: #202a3c;
+  --line-strong: #32415c;
+  --yellow: #7aa2f7;
+  --amber: #7aa2f7;
+  --amber-soft: #1a2844;
+  --note-bg: #151e2e;
+  --hover: #1b2436;
+  --audio-border: #466199;
+  --hl-bg: rgba(230, 180, 80, 0.24);
+  --hl-bg-hover: rgba(230, 180, 80, 0.38);
+  --hl-ink: #f6f0de;
+  --hl-link: #9cc0ff;
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38);
+  --tl-guide: #7aa2f7;
+  --tl-blog: #e6b450;
+}
+html[data-style="midnight-deck"][data-theme="dark"] body {
+  background-image: radial-gradient(ellipse 75% 360px at 50% 0%, rgba(122, 162, 247, 0.09), transparent 70%);
+  background-repeat: no-repeat;
+}
+html[data-style="midnight-deck"] .long-form {
+  letter-spacing: 0.014em;
+}
+html[data-style="midnight-deck"] mark.pob-highlight {
+  border-bottom: 1.5px solid #e6b450;
+}
+@media (min-width: 1240px) {
+  html[data-style="midnight-deck"] .home-shell {
+    max-width: 1380px;
+  }
+  html[data-style="midnight-deck"] .reader-layout {
+    grid-template-columns: 196px minmax(0, var(--reader-max-width)) 268px;
+    gap: 32px;
+  }
+  html[data-style="midnight-deck"] .reader-layout.is-readonly-reader {
+    grid-template-columns: 212px minmax(0, var(--reader-max-width));
+    justify-content: center;
+  }
+  html[data-style="midnight-deck"] .reader-margin-rail {
+    display: block;
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--page-sheet);
+  }
+  html[data-style="midnight-deck"] .margin-rail-list .note-item-card {
+    border-left: 3px solid #e6b450;
+  }
+}
+
+/* ==========================================================================
+   05. LITERARY FOLIO — 典藏書誌 · 精裝季刊
+   ========================================================================== */
+html[data-style="literary-folio"] {
+  --paper: #f8f4ed;
+  --surface: #fffdf9;
+  --page-sheet: #fffdf9;
+  --cover-bg: #eee7db;
+  --ink: #181412;
+  --t2: #4f4642;
+  --t3: #736863;
+  --line: #e2d9ce;
+  --line-strong: #c5b9ac;
+  --yellow: #7c2228;
+  --amber: #7c2228;
+  --amber-soft: #f3dfe1;
+  --note-bg: #fbf6f1;
+  --hover: #f1ebe0;
+  --audio-border: #a86469;
+  --hl-bg: rgba(124, 34, 40, 0.13);
+  --hl-bg-hover: rgba(124, 34, 40, 0.22);
+  --hl-ink: #1a1211;
+  --hl-link: #691b20;
+  --shadow-card: none;
+  --tl-guide: #7c2228;
+  --tl-blog: #4f4642;
+}
+html[data-style="literary-folio"][data-theme="dark"] {
+  --paper: #140f10;
+  --surface: #21191b;
+  --page-sheet: #1b1516;
+  --cover-bg: #261d20;
+  --ink: #ede5e1;
+  --t2: #b9aba6;
+  --t3: #8d7f7a;
+  --line: #302528;
+  --line-strong: #48393d;
+  --yellow: #dd7e84;
+  --amber: #dd7e84;
+  --amber-soft: #3a2024;
+  --note-bg: #23181b;
+  --hover: #291e21;
+  --audio-border: #7d454a;
+  --hl-bg: rgba(221, 126, 132, 0.22);
+  --hl-bg-hover: rgba(221, 126, 132, 0.34);
+  --hl-ink: #fbf2f0;
+  --hl-link: #f2a4aa;
+  --shadow-card: none;
+  --tl-guide: #dd7e84;
+  --tl-blog: #b9aba6;
+}
+html[data-style="literary-folio"] .home-header {
+  border-bottom: 3px double var(--line-strong);
+}
+html[data-style="literary-folio"] .brand-name,
+html[data-style="literary-folio"] .article-title,
+html[data-style="literary-folio"] .shelf-book-title,
+html[data-style="literary-folio"] .timeline-title {
+  font-family: var(--serif);
+}
+html[data-style="literary-folio"] .reader-paper,
+html[data-style="literary-folio"] .shelf-book-card,
+html[data-style="literary-folio"] .timeline-card {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-style="literary-folio"] .reader-paper {
+  border-top: 2px solid var(--ink);
+}
+html[data-style="literary-folio"] .article-hero {
+  text-align: center;
+  border-bottom: 1px solid var(--line-strong);
+}
+html[data-style="literary-folio"] .article-hero-pills,
+html[data-style="literary-folio"] .article-byline,
+html[data-style="literary-folio"] .article-toolbar,
+html[data-style="literary-folio"] .audio-hero-bar {
+  justify-content: center;
+}
+html[data-style="literary-folio"] .long-form > p:first-of-type::first-letter {
+  font-family: var(--serif);
+  font-size: 2.7em;
+  float: left;
+  line-height: 0.92;
+  padding: 4px 10px 0 0;
+  color: var(--amber);
+  font-weight: 700;
+}
+html[data-style="literary-folio"] .long-form blockquote {
+  border-left: 3px solid var(--amber);
+  font-family: var(--serif);
+}
+html[data-style="literary-folio"] mark.pob-highlight {
+  border-bottom: 1.5px solid var(--amber);
+}
+
+/* --- Editor Inline Image Upload Controls & Drag Highlight --- */
+.editor-pane-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.editor-inline-img-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--page-sheet);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.editor-inline-img-btn:hover {
+  border-color: var(--amber);
+  background: var(--note-bg);
+}
+.tool-pill-accent {
+  border-color: var(--amber);
+  background: var(--note-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+#edBody.is-dragover {
+  outline: 2px dashed var(--amber);
+  outline-offset: -4px;
+  background: var(--note-bg);
+}
+
+/* ==========================================================================
+   v1.6.0 — Visibility Badges, Simplified Editor, Share Controls & Overview
+   ========================================================================== */
+
+/* Minimal header theme picker visible on both mobile and desktop (/s/<code>) */
+.home-header-minimal .style-picker-wrap {
+  display: inline-flex;
+}
+
+/* Visibility & Share Badges */
+.vis-pill,
+.vis-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--t2);
+}
+.vis-pill-btn {
+  cursor: pointer;
+  min-height: 26px;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.vis-pill-btn:hover {
+  border-color: var(--amber);
+}
+.vis-public {
+  background: rgba(45, 118, 86, 0.12);
+  border-color: rgba(45, 118, 86, 0.34);
+  color: #1f5d42;
+}
+html[data-theme="dark"] .vis-public {
+  background: rgba(114, 204, 159, 0.16);
+  border-color: rgba(114, 204, 159, 0.36);
+  color: #9de2be;
+}
+.vis-private {
+  background: var(--hover);
+  border-color: var(--line);
+  color: var(--t3);
+}
+.vis-shared {
+  background: var(--note-bg);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.reader-share-rail-tag {
+  cursor: default;
+  color: var(--amber);
+}
+
+/* Compact button size helper */
+.btn-sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Simplified Primary Editor Composer */
+.editor-primary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--page-sheet);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.editor-title-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--line);
+  border-radius: 0;
+  padding: 6px 2px 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+  outline: none;
+}
+.editor-title-input:focus {
+  border-bottom-color: var(--amber);
+}
+.editor-title-input.is-invalid {
+  border-bottom-color: var(--danger-strong);
+}
+.editor-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.editor-title-input::placeholder {
+  color: var(--t3);
+  font-weight: 500;
+}
+.editor-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.editor-quick-select select {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 100%;
+}
+.editor-vis-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.editor-vis-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.editor-vis-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--hover);
+  color: var(--t2);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+.editor-vis-toggle input:focus-visible + .editor-vis-pill {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.editor-vis-pill.is-public {
+  background: rgba(45, 118, 86, 0.14);
+  border-color: rgba(45, 118, 86, 0.48);
+  color: #1f5d42;
+}
+html[data-theme="dark"] .editor-vis-pill.is-public {
+  background: rgba(114, 204, 159, 0.18);
+  border-color: rgba(114, 204, 159, 0.48);
+  color: #9de2be;
+}
+.editor-url-hint {
+  font-size: 12.5px;
+  color: var(--t3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.editor-url-hint code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--t2);
+  background: var(--hover);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.editor-recent-body {
+  padding: 12px 14px;
+}
+
+/* Share Modal — Owner Access & Short-Link Control Panel */
+.share-dialog {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.share-access-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.share-access-block {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.share-access-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.share-access-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.share-access-desc {
+  font-size: 12.5px;
+  color: var(--t3);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.share-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  cursor: pointer;
+}
+.share-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.share-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color 160ms var(--ease);
+}
+.share-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--page-sheet);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms var(--ease);
+}
+.share-switch input:checked + .share-switch-track {
+  background: #2d7656;
+}
+.share-switch input:checked + .share-switch-track::after {
+  transform: translateX(20px);
+}
+.share-link-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.share-link-code {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.share-status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.share-chip {
+  font-size: 12px;
+  color: var(--t2);
+  background: var(--hover);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.share-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 560px) {
+  .share-form-grid {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+.share-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.share-private-warn {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--amber);
+  background: var(--note-bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Settings Page — Public Blog & Share Links Overview */
+.share-mgmt-subhead {
+  margin: 4px 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.share-mgmt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.share-mgmt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.share-mgmt-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.share-mgmt-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.share-mgmt-title-row a {
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.share-mgmt-title-row a:hover {
+  color: var(--amber);
+  text-decoration: underline;
+}
+.share-mgmt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--t3);
+  min-width: 0;
+}
+.share-mgmt-meta code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--t2);
+  overflow-wrap: anywhere;
+}
+.share-mgmt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 720px) {
+  .share-mgmt-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .share-mgmt-actions {
+    flex-shrink: 0;
+  }
+}
+
+

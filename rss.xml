@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sumi · 墨頁</title>
+    <link>https://blog.secondbrain.one</link>
+    <description>Conrad 的個人知識誌與實戰筆記</description>
+    <language>zh-TW</language>
+    <atom:link href="https://blog.secondbrain.one/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>測試文章</title>
+      <link>https://blog.secondbrain.one/blog/20261228-dfcda4</link>
+      <guid isPermaLink="true">https://blog.secondbrain.one/blog/20261228-dfcda4</guid>
+      <pubDate>Sun, 27 Dec 2026 08:00:00 GMT</pubDate>
+      <category>notes</category>
+      <description>為什麼有 Sumi？
+因為我想要有自己的發言空間。</description>
+    </item>
+  </channel>
+</rss>

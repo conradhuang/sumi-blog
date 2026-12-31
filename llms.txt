@@ -1,0 +1,18 @@
+# Sumi · 墨頁
+
+> Conrad 的個人知識誌與實戰筆記 (https://blog.secondbrain.one)
+
+收錄統計：0 篇實戰指南 · 0 篇精選收錄 · 1 篇部落格。
+
+## 站台導覽
+- [首頁時間軸](https://blog.secondbrain.one/)
+- [實戰指南](https://blog.secondbrain.one/articles)
+- [精選收錄](https://blog.secondbrain.one/curated)
+- [部落格](https://blog.secondbrain.one/blog)
+- [標籤雲](https://blog.secondbrain.one/tags)
+- [RSS Feed](https://blog.secondbrain.one/rss.xml)
+
+## 部落格
+
+- [測試文章](https://blog.secondbrain.one/blog/20261228-dfcda4) (2026-12-27)：為什麼有 Sumi？
+因為我想要有自己的發言空間。

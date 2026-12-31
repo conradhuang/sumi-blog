@@ -1,0 +1,1151 @@
+const BOOT = window.__POB__ || {};
+
+const activeScrollLocks = new Set();
+export function setScrollLock(key, locked) {
+  if (locked) activeScrollLocks.add(key);
+  else activeScrollLocks.delete(key);
+  const hasLock = activeScrollLocks.size > 0;
+  document.documentElement.classList.toggle('is-scroll-locked', hasLock);
+  document.body.classList.toggle('is-scroll-locked', hasLock);
+}
+
+export function showToast(msg) {
+  const stack = document.getElementById('toastStack');
+  if (!stack) return;
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+window.pobToast = showToast;
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+// 1. Dark/Light theme toggle & 6-Style Reading Theme Picker
+document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('pob:theme', next);
+    } catch {}
+  });
+});
+
+const styleWrap = document.querySelector('[data-style-wrap]');
+const styleToggleBtn = styleWrap?.querySelector('[data-style-toggle]');
+const stylePopover = styleWrap?.querySelector('.style-picker-popover');
+const syncStyleButtons = () => {
+  const curStyle = document.documentElement.getAttribute('data-style') || BOOT.defaultStyle || 'kyoto-codex';
+  document.querySelectorAll('[data-set-style]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-set-style') === curStyle);
+  });
+};
+const closeStylePopover = () => {
+  if (!stylePopover || stylePopover.hidden) return;
+  stylePopover.hidden = true;
+  styleToggleBtn?.setAttribute('aria-expanded', 'false');
+};
+syncStyleButtons();
+if (styleWrap && styleToggleBtn && stylePopover) {
+  styleToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = stylePopover.hidden;
+    stylePopover.hidden = !open;
+    styleToggleBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!styleWrap.contains(e.target)) closeStylePopover();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeStylePopover();
+  });
+}
+document.querySelectorAll('[data-set-style]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const styleId = btn.getAttribute('data-set-style');
+    const preferredMode = btn.getAttribute('data-default-mode');
+    if (!styleId) return;
+    document.documentElement.setAttribute('data-style', styleId);
+    try {
+      localStorage.setItem('pob:style', styleId);
+      if (styleId === 'midnight-deck' && preferredMode === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('pob:theme', 'dark');
+      } else if (preferredMode === 'light' && document.documentElement.getAttribute('data-theme') === 'dark') {
+        // Keep user's dark mode unless they explicitly switched away from dark-first default
+      }
+      if (!localStorage.getItem('pob:reader-font')) {
+        document.documentElement.setAttribute(
+          'data-reader-font',
+          styleId === 'kyoto-codex' || styleId === 'literary-folio' ? 'serif' : 'sans'
+        );
+      }
+    } catch {}
+    syncStyleButtons();
+    closeStylePopover();
+  });
+});
+
+// 2. Mobile Navigation Drawer + Account dropdown, logout, rescan
+const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
+const mobileNavToggle = document.getElementById('mobileNavToggle');
+
+const closeMobileNav = ({ restoreFocus = false } = {}) => {
+  if (!mobileNavDrawer || mobileNavDrawer.hidden) return;
+  mobileNavDrawer.hidden = true;
+  mobileNavDrawer.setAttribute('aria-hidden', 'true');
+  if (mobileNavBackdrop) {
+    mobileNavBackdrop.hidden = true;
+    mobileNavBackdrop.setAttribute('aria-hidden', 'true');
+  }
+  mobileNavToggle?.setAttribute('aria-expanded', 'false');
+  setScrollLock('mobile-nav', false);
+  if (restoreFocus) mobileNavToggle?.focus({ preventScroll: true });
+};
+
+const openMobileNav = () => {
+  if (!mobileNavDrawer) return;
+  mobileNavDrawer.hidden = false;
+  mobileNavDrawer.setAttribute('aria-hidden', 'false');
+  if (mobileNavBackdrop) {
+    mobileNavBackdrop.hidden = false;
+    mobileNavBackdrop.setAttribute('aria-hidden', 'false');
+  }
+  mobileNavToggle?.setAttribute('aria-expanded', 'true');
+  setScrollLock('mobile-nav', true);
+  mobileNavDrawer.querySelector('.mobile-nav-close')?.focus({ preventScroll: true });
+};
+
+if (mobileNavDrawer) {
+  document.querySelectorAll('[data-mobile-nav-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (mobileNavDrawer.hidden) openMobileNav();
+      else closeMobileNav({ restoreFocus: true });
+    });
+  });
+  document.querySelectorAll('[data-mobile-nav-close]').forEach((el) => {
+    el.addEventListener('click', () => {
+      closeMobileNav({ restoreFocus: el !== mobileNavBackdrop });
+    });
+  });
+  mobileNavDrawer.querySelectorAll('.mobile-nav-link, .mobile-nav-brand').forEach((link) => {
+    link.addEventListener('click', () => closeMobileNav());
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !mobileNavDrawer.hidden) {
+      closeMobileNav({ restoreFocus: true });
+    }
+  });
+  const desktopNavMq = window.matchMedia('(min-width: 1024px)');
+  const onDesktopNavChange = (ev) => {
+    if (ev.matches) closeMobileNav();
+  };
+  if (desktopNavMq.addEventListener) desktopNavMq.addEventListener('change', onDesktopNavChange);
+}
+
+const accountMenu = document.querySelector('[data-account-menu]');
+if (accountMenu) {
+  const trigger = accountMenu.querySelector('[data-account-trigger]');
+  const dropdown = accountMenu.querySelector('.account-dropdown');
+  const closeAccountDropdown = () => {
+    if (dropdown && !dropdown.hidden) {
+      dropdown.hidden = true;
+      trigger?.setAttribute('aria-expanded', 'false');
+    }
+  };
+  trigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = dropdown.hidden;
+    dropdown.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', closeAccountDropdown);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAccountDropdown();
+  });
+}
+
+document.querySelectorAll('[data-logout-btn]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = `${BOOT.prefix || ''}/login`;
+  });
+});
+
+document.querySelectorAll('[data-rescan-library]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    showToast('正在重新掃描書庫…');
+    const res = await fetch('/api/admin/rescan', { method: 'POST' });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      showToast(`已掃描 ${data.count ?? 0} 篇文件`);
+      setTimeout(() => window.location.reload(), 600);
+    } else {
+      showToast(data.error || '掃描失敗');
+    }
+  });
+});
+
+document.querySelectorAll('[data-publish-pages]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    showToast('正在匯出靜態公開 Blog 並推送到 GitHub Pages…');
+    try {
+      const res = await fetch('/api/publish/github-pages', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        showToast(data.summary || '公開 Blog 已發布到 GitHub Pages');
+      } else if (data.code === 'NOT_CONFIGURED') {
+        showToast('請先在設定頁填入 GitHub Pages 公開倉庫與 Token');
+        setTimeout(() => {
+          window.location.href = `${BOOT.prefix || ''}/settings#publish`;
+        }, 900);
+      } else {
+        showToast(data.error || '發布 GitHub Pages 失敗');
+      }
+    } catch {
+      showToast('網路異常，無法連線至發布服務');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+});
+
+// 3. Generic one-click copy chips
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-copy-text]');
+  if (!btn) return;
+  const ok = await copyText(btn.getAttribute('data-copy-text') || '');
+  if (ok) {
+    const prev = btn.textContent;
+    btn.textContent = BOOT.i18n?.copied || '已複製';
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, 1500);
+  }
+});
+
+// 4. Home timeline expand
+const expandBtn = document.querySelector('[data-expand-timeline]');
+if (expandBtn) {
+  expandBtn.addEventListener('click', () => {
+    document.querySelectorAll('[data-timeline-extra]').forEach((el) => {
+      el.hidden = false;
+    });
+    expandBtn.remove();
+  });
+}
+
+// 5. Picks filter tabs
+const picksTabs = document.querySelector('[data-picks-tabs]');
+if (picksTabs) {
+  const buttons = picksTabs.querySelectorAll('[data-picks-tab]');
+  const panels = document.querySelectorAll('[data-picks-panel]');
+  const activate = (tab) => {
+    buttons.forEach((b) => {
+      const active = b.getAttribute('data-picks-tab') === tab;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach((p) => {
+      p.hidden = tab !== 'all' && p.getAttribute('data-picks-panel') !== tab;
+    });
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => activate(b.getAttribute('data-picks-tab'))));
+  const initTab = picksTabs.getAttribute('data-initial-tab') || 'all';
+  activate(initTab);
+}
+
+// 6. Interactive 4-step Agent Relay widgets
+document.querySelectorAll('.task-relay[data-relay-steps]').forEach((widget) => {
+  let steps = [];
+  try {
+    steps = JSON.parse(widget.getAttribute('data-relay-steps') || '[]');
+  } catch {
+    return;
+  }
+  if (!steps.length) return;
+  let active = 0;
+  let timer = null;
+  const pills = widget.querySelectorAll('[data-relay-step]');
+  const badge = widget.querySelector('.relay-stage-badge');
+  const heading = widget.querySelector('.relay-stage-heading');
+  const note = widget.querySelector('.relay-stage-note');
+  const toggleBtn = widget.querySelector('[data-relay-toggle]');
+
+  const renderStep = (idx) => {
+    active = (idx + steps.length) % steps.length;
+    const st = steps[active];
+    pills.forEach((p, i) => p.classList.toggle('is-active', i === active));
+    if (badge) badge.textContent = `${st.num} · ${st.source}`;
+    if (heading) heading.textContent = st.title;
+    if (note) note.textContent = st.note;
+  };
+  const stopPlay = () => {
+    clearInterval(timer);
+    timer = null;
+    if (toggleBtn) toggleBtn.textContent = '播放';
+  };
+  pills.forEach((p) =>
+    p.addEventListener('click', () => {
+      stopPlay();
+      renderStep(Number(p.getAttribute('data-relay-step')));
+    })
+  );
+  widget.querySelector('[data-relay-prev]')?.addEventListener('click', () => {
+    stopPlay();
+    renderStep(active - 1);
+  });
+  widget.querySelector('[data-relay-next]')?.addEventListener('click', () => {
+    stopPlay();
+    renderStep(active + 1);
+  });
+  toggleBtn?.addEventListener('click', () => {
+    if (timer) {
+      stopPlay();
+    } else {
+      toggleBtn.textContent = '暫停';
+      timer = setInterval(() => renderStep(active + 1), 2600);
+    }
+  });
+});
+
+// 7. ⌘K Search Dialog (Keyword + AI Semantic Hybrid)
+const searchModal = document.getElementById('searchModal');
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+if (searchModal && searchInput && searchResults) {
+  let activeIdx = 0;
+  let items = [];
+  let debounce = null;
+
+  const esc = (s) =>
+    String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const renderResults = (data) => {
+    items = data.results || [];
+    activeIdx = 0;
+    const dict = BOOT.i18n?.search || {};
+    const kinds = BOOT.i18n?.kindLabel || {};
+    if (!items.length) {
+      searchResults.innerHTML = `<div class="empty-state"><strong>${esc(dict.emptyTitle || '無結果')}</strong><p class="muted-line">${esc(dict.emptyHint || '')}</p></div>`;
+      return;
+    }
+    const header = !data.query ? `<div class="search-group-label">${esc(dict.recommended || '推薦閱讀')}</div>` : '';
+    searchResults.innerHTML =
+      header +
+      items
+        .map((r, i) => {
+          const matchBadge =
+            r.matchType === 'semantic'
+              ? `<span class="search-match-pill">✦ ${esc(dict.aiBadge || 'AI 語意')}</span>`
+              : r.matchType === 'hybrid'
+                ? `<span class="search-match-pill">✦ ${esc(dict.hybridBadge || '混合命中')}</span>`
+                : '';
+          return `<a class="search-item${i === 0 ? ' is-selected' : ''}" href="${esc(r.url)}" data-search-idx="${i}">
+            <div class="search-item-head">
+              <span class="issue-pill pill-${esc(r.kind)}">${esc(kinds[r.kind] || r.kind)}</span>
+              <span class="search-item-title">${esc(r.title)}</span>
+              ${matchBadge}
+            </div>
+            <div class="search-item-snippet">${esc(r.summary || '')}</div>
+          </a>`;
+        })
+        .join('');
+  };
+
+  let staticIndexCache = null;
+  const loadStaticSearchIndex = async () => {
+    if (staticIndexCache) return staticIndexCache;
+    const res = await fetch('/search-index.json');
+    if (!res.ok) return { locales: { zh: [], en: [] } };
+    staticIndexCache = await res.json();
+    return staticIndexCache;
+  };
+
+  const runSearch = async (q) => {
+    try {
+      if (BOOT.staticMode) {
+        const idxData = await loadStaticSearchIndex();
+        const loc = BOOT.locale === 'en' ? 'en' : 'zh';
+        const pool = (idxData?.locales && idxData.locales[loc]) || [];
+        const cleanQ = String(q || '').trim().toLowerCase();
+        if (!cleanQ) {
+          renderResults({ query: '', results: pool.slice(0, 8) });
+          return;
+        }
+        const terms = cleanQ.split(/\s+/).filter(Boolean);
+        const scored = [];
+        for (const doc of pool) {
+          const titleL = String(doc.title || '').toLowerCase();
+          const tagsL = (doc.tags || []).join(' ').toLowerCase();
+          const headingsL = String(doc.headings || '').toLowerCase();
+          const summaryL = String(doc.summary || '').toLowerCase();
+          const excerptL = String(doc.excerpt || '').toLowerCase();
+          const combined = `${titleL} ${tagsL} ${headingsL} ${summaryL} ${excerptL}`;
+          if (!terms.every((t) => combined.includes(t))) continue;
+          let score = 0;
+          for (const t of terms) {
+            if (titleL.includes(t)) score += 10;
+            if (tagsL.includes(t)) score += 6;
+            if (headingsL.includes(t)) score += 4;
+            if (summaryL.includes(t)) score += 3;
+            if (excerptL.includes(t)) score += 1;
+          }
+          scored.push({ doc, score });
+        }
+        scored.sort((a, b) => b.score - a.score || String(b.doc.date).localeCompare(String(a.doc.date)));
+        renderResults({ query: q, results: scored.slice(0, 12).map((s) => s.doc) });
+        return;
+      }
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&locale=${encodeURIComponent(BOOT.locale || 'zh')}`);
+      if (res.ok) renderResults(await res.json());
+    } catch {}
+  };
+
+  const openSearch = () => {
+    closeMobileNav();
+    searchModal.hidden = false;
+    searchModal.setAttribute('aria-hidden', 'false');
+    setScrollLock('search-modal', true);
+    searchInput.focus();
+    searchInput.select();
+    runSearch(searchInput.value.trim());
+  };
+  const closeSearch = () => {
+    if (searchModal.hidden) return;
+    searchModal.hidden = true;
+    searchModal.setAttribute('aria-hidden', 'true');
+    setScrollLock('search-modal', false);
+  };
+
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', openSearch));
+  document.querySelectorAll('[data-close-search]').forEach((b) => b.addEventListener('click', closeSearch));
+  searchModal.addEventListener('click', (e) => {
+    if (e.target === searchModal) closeSearch();
+  });
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => runSearch(searchInput.value.trim()), 180);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchModal.hidden) openSearch();
+      else closeSearch();
+      return;
+    }
+    if (searchModal.hidden) return;
+    if (e.key === 'Escape') {
+      closeSearch();
+    } else if (e.key === 'ArrowDown' && items.length) {
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % items.length;
+      searchResults.querySelectorAll('.search-item').forEach((el, i) => el.classList.toggle('is-selected', i === activeIdx));
+    } else if (e.key === 'ArrowUp' && items.length) {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + items.length) % items.length;
+      searchResults.querySelectorAll('.search-item').forEach((el, i) => el.classList.toggle('is-selected', i === activeIdx));
+    } else if (e.key === 'Enter' && items[activeIdx]) {
+      e.preventDefault();
+      window.location.href = items[activeIdx].url;
+    }
+  });
+}
+
+// 8. Auth forms (setup / login / forgot / reset)
+document.querySelectorAll('form[data-auth-form]').forEach((form) => {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('authErrorBox');
+    const okBox = document.getElementById('authOkBox');
+    if (errBox) errBox.hidden = true;
+    if (okBox) okBox.hidden = true;
+
+    const payload = Object.fromEntries(new FormData(form).entries());
+    if (payload.confirmPassword !== undefined && payload.newPassword !== payload.confirmPassword) {
+      if (errBox) {
+        errBox.textContent = '兩次輸入的密碼不一致。';
+        errBox.hidden = false;
+      }
+      return;
+    }
+
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (errBox) {
+        errBox.textContent = data.error || '操作失敗，請重試。';
+        errBox.hidden = false;
+      }
+      return;
+    }
+    if (form.action.endsWith('/forgot-password')) {
+      if (okBox) {
+        okBox.textContent =
+          data.delivered === 'log'
+            ? '重設連結已產生！目前未設定 SMTP，請到 Synology / Portainer 容器日誌查看重設連結。'
+            : '若該信箱存在，我們已寄出 15 分鐘內有效的重設連結，請檢查收件匣。';
+        okBox.hidden = false;
+      }
+      return;
+    }
+    if (form.action.endsWith('/reset-password')) {
+      if (okBox) {
+        okBox.textContent = '密碼已重設成功，正在導向登入頁…';
+        okBox.hidden = false;
+      }
+      setTimeout(() => {
+        window.location.href = `${BOOT.prefix || ''}/login`;
+      }, 900);
+      return;
+    }
+    window.location.href = `${BOOT.prefix || ''}/`;
+  });
+});
+
+// 8b. Unlisted share link passcode unlock form
+document.querySelectorAll('form[data-share-unlock-form]').forEach((form) => {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('shareGateError');
+    if (errBox) errBox.hidden = true;
+    const payload = Object.fromEntries(new FormData(form).entries());
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (errBox) {
+        errBox.textContent = data.error || '解鎖失敗，請確認密碼後再試。';
+        errBox.hidden = false;
+      }
+      return;
+    }
+    window.location.reload();
+  });
+});
+
+// 9. Settings page forms
+function bindJsonForm(formId, url, successMsg, transform) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let payload = Object.fromEntries(new FormData(form).entries());
+    if (transform) {
+      try {
+        payload = transform(payload);
+      } catch (err) {
+        showToast(err.message);
+        return;
+      }
+    }
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      showToast(successMsg);
+      if (formId === 'brandSettingsForm' || formId === 'tokenForm') {
+        setTimeout(() => window.location.reload(), 600);
+      }
+    } else {
+      showToast(data.error || '儲存失敗');
+    }
+  });
+}
+
+bindJsonForm('brandSettingsForm', '/api/settings', '品牌設定已儲存');
+bindJsonForm('aiSettingsForm', '/api/settings', 'AI / 語音偏好已儲存');
+bindJsonForm('tokenForm', '/api/settings', '私人存取 Token 已更新');
+bindJsonForm('profileForm', '/api/auth/profile', '帳號資訊已更新');
+bindJsonForm('passwordForm', '/api/auth/change-password', '密碼已更新');
+bindJsonForm('picksForm', '/api/picks', '個人推薦清單已儲存', (p) => JSON.parse(p.picksJson));
+
+document.getElementById('publicAccessForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const checked = Boolean(document.getElementById('publicPicksCheckbox')?.checked);
+  const res = await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ publicPicks: checked }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    showToast('公開權限偏好已儲存');
+  } else {
+    showToast(data.error || '儲存失敗');
+  }
+});
+
+document.getElementById('genFeedTokenBtn')?.addEventListener('click', () => {
+  const input = document.getElementById('feedTokenInput');
+  if (!input) return;
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  input.value = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+});
+
+document.getElementById('rescanAndSyncBtn')?.addEventListener('click', async () => {
+  showToast('正在重掃 Markdown 並同步語意向量…');
+  const res = await fetch('/api/admin/rescan?syncEmbeddings=1', { method: 'POST' });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    showToast(`完成！索引 ${data.count} 篇，向量新增 ${data.embeddings?.synced ?? 0} 筆`);
+    setTimeout(() => window.location.reload(), 800);
+  } else {
+    showToast(data.error || '同步失敗');
+  }
+});
+
+// 10. Interactive Inline Audio Embed Cards (.audio-embed-card)
+const AUDIO_CARD_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+
+function fmtAudioCardTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '--:--';
+  const s = Math.floor(sec);
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${mins}:${String(rem).padStart(2, '0')}`;
+}
+
+export function hydrateAudioEmbedCards(root = document) {
+  if (!root) return;
+  const cards = root.matches?.('[data-audio-card]')
+    ? [root]
+    : Array.from(root.querySelectorAll('[data-audio-card]'));
+
+  for (const card of cards) {
+    if (card.dataset.audioWired === '1') continue;
+    card.dataset.audioWired = '1';
+
+    const audio = card.querySelector('audio.audio-embed-native');
+    const playBtn = card.querySelector('[data-audio-toggle]');
+    const seekEl = card.querySelector('[data-audio-seek]');
+    const timeEl = card.querySelector('[data-audio-time]');
+    const speedBtn = card.querySelector('[data-audio-speed]');
+    if (!audio || !playBtn || !seekEl) continue;
+
+    let speedIdx = 1; // 1x default
+
+    const syncUi = () => {
+      const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : NaN;
+      if (timeEl) {
+        timeEl.textContent = `${fmtAudioCardTime(cur)} / ${fmtAudioCardTime(dur)}`;
+      }
+      if (Number.isFinite(dur) && dur > 0) {
+        seekEl.value = String(Math.min(100, Math.max(0, (cur / dur) * 100)));
+      }
+      const playing = !audio.paused && !audio.ended;
+      playBtn.textContent = playing ? '❚❚' : '▶';
+      card.classList.toggle('is-playing', playing);
+    };
+
+    playBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (audio.paused || audio.ended) {
+        // Pause all other inline audio cards on the page so recordings don't overlap
+        document.querySelectorAll('audio.audio-embed-native').forEach((other) => {
+          if (other !== audio && !other.paused) other.pause();
+        });
+        audio.playbackRate = AUDIO_CARD_SPEEDS[speedIdx];
+        try {
+          await audio.play();
+        } catch {
+          showToast(BOOT.locale === 'en' ? 'Unable to play this audio file.' : '無法播放此音檔，請確認檔案格式或網路。');
+        }
+      } else {
+        audio.pause();
+      }
+      syncUi();
+    });
+
+    seekEl.addEventListener('click', (e) => e.stopPropagation());
+    seekEl.addEventListener('input', (e) => {
+      e.stopPropagation();
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      if (dur > 0) {
+        audio.currentTime = (Number(seekEl.value) / 100) * dur;
+        syncUi();
+      }
+    });
+
+    speedBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speedIdx = (speedIdx + 1) % AUDIO_CARD_SPEEDS.length;
+      const nextSpeed = AUDIO_CARD_SPEEDS[speedIdx];
+      audio.playbackRate = nextSpeed;
+      speedBtn.textContent = `${nextSpeed}x`;
+    });
+
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'play', 'pause', 'ended'].forEach((ev) => {
+      audio.addEventListener(ev, syncUi);
+    });
+    audio.addEventListener('error', () => {
+      if (timeEl) timeEl.textContent = BOOT.locale === 'en' ? 'Audio unavailable' : '音檔無法載入';
+      card.classList.remove('is-playing');
+      playBtn.textContent = '▶';
+    });
+    syncUi();
+  }
+}
+
+hydrateAudioEmbedCards(document);
+
+// 11. First-run backup onboarding banner dismiss + /settings#backup 3-step wizard
+document.querySelector('[data-dismiss-backup-banner]')?.addEventListener('click', async () => {
+  const banner = document.getElementById('backupOnboardingBanner');
+  if (banner) banner.remove();
+  try {
+    await fetch('/api/backup/dismiss-onboarding', { method: 'POST' });
+  } catch {}
+});
+
+const backupWizard = document.getElementById('backup');
+if (backupWizard) {
+  const okBox = document.getElementById('backupActionOk');
+  const errBox = document.getElementById('backupActionErr');
+  const setBackupMsg = (type, msg) => {
+    if (okBox) {
+      okBox.hidden = type !== 'ok' || !msg;
+      if (type === 'ok') okBox.textContent = msg || '';
+    }
+    if (errBox) {
+      errBox.hidden = type !== 'error' || !msg;
+      if (type === 'error') errBox.textContent = msg || '';
+    }
+    if (msg) showToast(msg);
+  };
+
+  document.getElementById('backupGithubForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const repo = document.getElementById('backupGhRepo')?.value.trim() || '';
+    const branch = document.getElementById('backupGhBranch')?.value.trim() || 'main';
+    const token = document.getElementById('backupGhToken')?.value.trim() || '';
+    const enabled = Boolean(document.getElementById('backupGhEnabled')?.checked);
+    const res = await fetch('/api/backup/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ github: { repo, branch, token, enabled } }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setBackupMsg('ok', 'GitHub 備份設定已加密儲存。');
+      setTimeout(() => window.location.reload(), 650);
+    } else {
+      setBackupMsg('error', data.error || '儲存 GitHub 設定失敗');
+    }
+  });
+
+  document.getElementById('backupTestGhBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = '測試中…';
+    try {
+      const repo = document.getElementById('backupGhRepo')?.value.trim() || '';
+      const branch = document.getElementById('backupGhBranch')?.value.trim() || 'main';
+      const token = document.getElementById('backupGhToken')?.value.trim() || '';
+      const res = await fetch('/api/backup/test/github', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo, branch, token: token || undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) setBackupMsg('ok', data.message || 'GitHub 連線成功！');
+      else setBackupMsg('error', data.error || 'GitHub 連線測試失敗');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
+  });
+
+  document.getElementById('backupClearGhTokenBtn')?.addEventListener('click', async () => {
+    if (!confirm('確定要清除儲存在本機的 GitHub Token 嗎？')) return;
+    const res = await fetch('/api/backup/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ github: { clearToken: true, enabled: false } }),
+    });
+    if (res.ok) {
+      setBackupMsg('ok', '已清除 GitHub Token');
+      setTimeout(() => window.location.reload(), 500);
+    }
+  });
+
+  const saveGdriveFormPayload = async () => {
+    const clientId = document.getElementById('backupGdClientId')?.value.trim() || '';
+    const clientSecret = document.getElementById('backupGdClientSecret')?.value.trim() || '';
+    const folderName = document.getElementById('backupGdFolderName')?.value.trim() || 'Sumi Backup';
+    const folderId = document.getElementById('backupGdFolderId')?.value.trim() || '';
+    const enabled = Boolean(document.getElementById('backupGdEnabled')?.checked);
+    const res = await fetch('/api/backup/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gdrive: { clientId, clientSecret, folderName, folderId, enabled } }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  };
+
+  document.getElementById('backupGdriveForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { ok, data } = await saveGdriveFormPayload();
+    if (ok) {
+      setBackupMsg('ok', 'Google Drive OAuth 設定已加密儲存。');
+      setTimeout(() => window.location.reload(), 650);
+    } else {
+      setBackupMsg('error', data.error || '儲存 Google Drive 設定失敗');
+    }
+  });
+
+  document.getElementById('backupConnectGdriveBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      // Save any freshly entered Client ID / Secret before starting OAuth flow
+      const saved = await saveGdriveFormPayload();
+      if (!saved.ok) {
+        setBackupMsg('error', saved.data.error || '請先填寫正確的 OAuth 設定');
+        return;
+      }
+      const res = await fetch('/api/backup/gdrive/auth-url');
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.authUrl) {
+        window.location.href = data.authUrl;
+      } else {
+        setBackupMsg('error', data.error || '無法產生 Google OAuth 連結');
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('backupTestGdBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = '測試中…';
+    try {
+      const res = await fetch('/api/backup/test/gdrive', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) setBackupMsg('ok', data.message || 'Google Drive 連線成功！');
+      else setBackupMsg('error', data.error || 'Google Drive 連線測試失敗');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
+  });
+
+  document.getElementById('backupDisconnectGdBtn')?.addEventListener('click', async () => {
+    if (!confirm('確定要解除 Google Drive 連結並清除 Refresh Token 嗎？')) return;
+    const res = await fetch('/api/backup/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gdrive: { disconnect: true } }),
+    });
+    if (res.ok) {
+      setBackupMsg('ok', '已解除 Google Drive 連結');
+      setTimeout(() => window.location.reload(), 500);
+    }
+  });
+
+  document.getElementById('backupScheduleForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const autoEvent = Boolean(document.getElementById('backupAutoEvent')?.checked);
+    const dailyEnabled = Boolean(document.getElementById('backupDailyEnabled')?.checked);
+    const dailyTime = document.getElementById('backupDailyTime')?.value || '03:00';
+    const res = await fetch('/api/backup/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ schedule: { autoEvent, dailyEnabled, dailyTime } }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) setBackupMsg('ok', '自動備份排程已儲存');
+    else setBackupMsg('error', data.error || '儲存排程失敗');
+  });
+
+  const triggerManualBackup = async (target, btn) => {
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.prevLabel = btn.textContent;
+      btn.textContent = '備份執行中…';
+    }
+    try {
+      const res = await fetch('/api/backup/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBackupMsg('error', data.error || '備份執行失敗');
+        return;
+      }
+      const results = data.results || [];
+      const hasErr = results.some((r) => r.status === 'error');
+      const summary = results
+        .map((r) => `${r.target === 'github' ? 'GitHub' : 'Google Drive'}: ${r.error || r.summary || r.status}`)
+        .join(' ｜ ');
+      setBackupMsg(hasErr ? 'error' : 'ok', summary || '備份完成');
+      setTimeout(() => window.location.reload(), 900);
+    } catch {
+      setBackupMsg('error', '網路異常，無法完成備份');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.prevLabel || '立即備份';
+      }
+    }
+  };
+
+  document.getElementById('backupRunAllTopBtn')?.addEventListener('click', (e) => {
+    triggerManualBackup('all', e.currentTarget);
+  });
+  backupWizard.querySelectorAll('[data-backup-run]').forEach((btn) => {
+    btn.addEventListener('click', () => triggerManualBackup(btn.getAttribute('data-backup-run') || 'all', btn));
+  });
+}
+
+// 12. GitHub Pages One-Click Static Blog Publisher (/settings#publish)
+const publishSection = document.getElementById('publish');
+if (publishSection) {
+  const okBox = document.getElementById('pagesActionOk');
+  const errBox = document.getElementById('pagesActionErr');
+  const setPublishMsg = (type, msg) => {
+    if (okBox) {
+      okBox.hidden = type !== 'ok' || !msg;
+      if (type === 'ok') okBox.textContent = msg || '';
+    }
+    if (errBox) {
+      errBox.hidden = type !== 'error' || !msg;
+      if (type === 'error') errBox.textContent = msg || '';
+    }
+    if (msg) showToast(msg);
+  };
+
+  document.getElementById('pagesConfigForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const repo = document.getElementById('pagesGhRepo')?.value.trim() || '';
+      const branch = document.getElementById('pagesGhBranch')?.value.trim() || 'main';
+      const customDomain = document.getElementById('pagesCustomDomain')?.value.trim() || '';
+      const token = document.getElementById('pagesGhToken')?.value.trim() || '';
+      const autoOnPublish = Boolean(document.getElementById('pagesAutoOnPublish')?.checked);
+      const res = await fetch('/api/publish/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo, branch, customDomain, token, autoOnPublish }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setPublishMsg('ok', 'GitHub Pages 發布設定已加密儲存。');
+        setTimeout(() => window.location.reload(), 650);
+      } else {
+        setPublishMsg('error', data.error || '儲存發布設定失敗');
+      }
+    } catch {
+      setPublishMsg('error', '網路異常，無法儲存發布設定');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('pagesTestBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = '測試中…';
+    try {
+      const repo = document.getElementById('pagesGhRepo')?.value.trim() || '';
+      const branch = document.getElementById('pagesGhBranch')?.value.trim() || 'main';
+      const customDomain = document.getElementById('pagesCustomDomain')?.value.trim() || '';
+      const token = document.getElementById('pagesGhToken')?.value.trim() || '';
+      const res = await fetch('/api/publish/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo, branch, customDomain, token: token || undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) setPublishMsg('ok', data.message || 'GitHub Pages 倉庫連線成功！');
+      else setPublishMsg('error', data.error || 'GitHub Pages 連線測試失敗');
+    } catch {
+      setPublishMsg('error', '網路異常，無法連線至測試端點');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
+  });
+
+  document.getElementById('pagesClearTokenBtn')?.addEventListener('click', async (e) => {
+    if (!confirm('確定要清除儲存在本機的 GitHub Pages Token 嗎？')) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/publish/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearToken: true, autoOnPublish: false }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setPublishMsg('ok', '已清除 GitHub Pages Token');
+        setTimeout(() => window.location.reload(), 500);
+      } else {
+        setPublishMsg('error', data.error || '清除 Token 失敗');
+      }
+    } catch {
+      setPublishMsg('error', '網路異常，無法清除 Token');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  const triggerPublishNow = async (btn) => {
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.prevLabel = btn.textContent;
+      btn.textContent = '發布中…';
+    }
+    try {
+      const res = await fetch('/api/publish/github-pages', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setPublishMsg('ok', data.summary || '公開 Blog 已發布到 GitHub Pages！');
+        setTimeout(() => window.location.reload(), 900);
+      } else {
+        setPublishMsg('error', data.error || '發布 GitHub Pages 失敗');
+      }
+    } catch {
+      setPublishMsg('error', '網路異常，無法完成發布');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.prevLabel || '🚀 一鍵發布公開 Blog';
+      }
+    }
+  };
+
+  document.getElementById('pagesPublishTopBtn')?.addEventListener('click', (e) => triggerPublishNow(e.currentTarget));
+  publishSection.querySelectorAll('[data-pages-publish-now]').forEach((btn) => {
+    btn.addEventListener('click', () => triggerPublishNow(btn));
+  });
+}
+
+// 13. Static GitHub Pages client-side ?tag= filtering for /blog and /tags
+if (BOOT.staticMode) {
+  const staticList = document.querySelector('[data-static-tag-list]');
+  const activeTagRaw = new URLSearchParams(window.location.search).get('tag') || '';
+  const activeTag = activeTagRaw.trim();
+  if (staticList && activeTag) {
+    const activeKey = activeTag.toLowerCase();
+    const listKind = staticList.getAttribute('data-static-tag-list') || 'tags';
+    const baseHref = staticList.getAttribute('data-static-base-href') || `${BOOT.prefix || ''}/${listKind}`;
+    const cards = Array.from(staticList.querySelectorAll('.blog-card'));
+    let displayTag = activeTag;
+
+    document.querySelectorAll('.tag-cloud-item').forEach((item) => {
+      const nameEl = item.querySelector('.tag-cloud-name');
+      const label = (nameEl?.textContent || '').trim();
+      const matched = label.toLowerCase() === activeKey;
+      item.classList.toggle('is-active', matched);
+      if (matched) {
+        displayTag = label;
+        item.setAttribute('aria-current', 'true');
+        item.setAttribute('href', baseHref);
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+    document.querySelectorAll('.tag-cloud-all-pill').forEach((pill) => pill.classList.remove('is-active'));
+
+    const visibleCards = [];
+    for (const card of cards) {
+      let tags = [];
+      try {
+        tags = JSON.parse(card.getAttribute('data-doc-tags') || '[]');
+      } catch {}
+      const match = Array.isArray(tags) && tags.includes(activeKey);
+      card.hidden = !match;
+      if (match) {
+        visibleCards.push(card);
+        card.querySelectorAll('.tag-chip').forEach((chip) => {
+          const chipKey = (chip.textContent || '').replace(/^#/, '').trim().toLowerCase();
+          chip.classList.toggle('is-active', chipKey === activeKey);
+        });
+      }
+    }
+
+    if (listKind === 'blog') {
+      visibleCards.forEach((card, idx) => {
+        const pill = card.querySelector('.issue-pill.pill-blog');
+        if (pill) pill.textContent = `No. ${String(visibleCards.length - idx).padStart(2, '0')}`;
+      });
+    }
+
+    const colDict = BOOT.i18n?.collections || {};
+    const filterBar = document.createElement('div');
+    filterBar.className = 'tag-filter-bar';
+    filterBar.setAttribute('role', 'status');
+    const span = document.createElement('span');
+    const countText = BOOT.locale === 'en' ? ` (${visibleCards.length})` : `（${visibleCards.length}）`;
+    span.append(document.createTextNode(`${colDict.tagFilterPrefix || '標籤篩選：'} `));
+    const strong = document.createElement('strong');
+    strong.textContent = `#${displayTag}`;
+    span.append(strong, document.createTextNode(countText));
+    const clearLink = document.createElement('a');
+    clearLink.className = 'btn-secondary btn-sm';
+    clearLink.href = baseHref;
+    clearLink.textContent = `✕ ${colDict.tagFilterClear || '清除篩選'}`;
+    filterBar.append(span, clearLink);
+    staticList.parentNode?.insertBefore(filterBar, staticList);
+
+    if (visibleCards.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      const p = document.createElement('p');
+      p.textContent = colDict.tagEmpty || '找不到包含這個標籤的文章。';
+      empty.append(p);
+      staticList.append(empty);
+    }
+  }
+}
