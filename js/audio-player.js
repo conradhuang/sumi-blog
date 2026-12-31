@@ -338,4 +338,12 @@ if (DATA && heroBtn && dock && bodyEl) {
     isPlaying = false;
     setStatusText();
   });
+
+  document.addEventListener('pob:static-unlocked', () => {
+    if (DATA.audioManifest) {
+      manifest = DATA.audioManifest;
+      browserMode = (isReadOnly && manifest.provider !== 'custom') || manifest.mode === 'browser';
+      totTimeEl.textContent = fmtTime(manifest.totalDuration);
+    }
+  });
 }

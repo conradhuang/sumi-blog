@@ -6,10 +6,7 @@
 
 ## 站台導覽
 - [首頁時間軸](https://blog.secondbrain.one/)
-- [實戰指南](https://blog.secondbrain.one/articles)
-- [精選收錄](https://blog.secondbrain.one/curated)
 - [部落格](https://blog.secondbrain.one/blog)
-- [標籤雲](https://blog.secondbrain.one/tags)
 - [RSS Feed](https://blog.secondbrain.one/rss.xml)
 
 ## 部落格

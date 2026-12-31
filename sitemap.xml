@@ -5,9 +5,6 @@
     <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://blog.secondbrain.one/articles</loc>
-  </url>
-  <url>
     <loc>https://blog.secondbrain.one/blog</loc>
     <lastmod>2026-12-30</lastmod>
   </url>
@@ -16,14 +13,8 @@
     <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://blog.secondbrain.one/curated</loc>
-  </url>
-  <url>
     <loc>https://blog.secondbrain.one/en</loc>
     <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://blog.secondbrain.one/en/articles</loc>
   </url>
   <url>
     <loc>https://blog.secondbrain.one/en/blog</loc>
@@ -32,16 +23,5 @@
   <url>
     <loc>https://blog.secondbrain.one/en/blog/google-hydrogen-carbon</loc>
     <lastmod>2026-12-31</lastmod>
-  </url>
-  <url>
-    <loc>https://blog.secondbrain.one/en/curated</loc>
-  </url>
-  <url>
-    <loc>https://blog.secondbrain.one/en/tags</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://blog.secondbrain.one/tags</loc>
-    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>

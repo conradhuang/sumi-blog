@@ -108,7 +108,9 @@ if (DATA) {
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-lightbox-src]');
     if (!trigger || !lb || !lbImg) return;
-    lbImg.src = trigger.getAttribute('data-lightbox-src');
+    const src = trigger.getAttribute('data-lightbox-src');
+    if (!src) return;
+    lbImg.src = src;
     const alt = trigger.getAttribute('data-lightbox-alt') || '';
     lbImg.alt = alt;
     if (lbCap) lbCap.textContent = alt;
@@ -160,10 +162,8 @@ if (DATA) {
         closeMobileToc({ restoreFocus: el !== tocBackdrop });
       });
     });
-    tocDrawer.querySelectorAll('.toc-link').forEach((link) => {
-      link.addEventListener('click', () => {
-        closeMobileToc();
-      });
+    tocDrawer.addEventListener('click', (e) => {
+      if (e.target.closest('.toc-link')) closeMobileToc();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !tocDrawer.hidden) closeMobileToc({ restoreFocus: true });
@@ -177,11 +177,8 @@ if (DATA) {
     if (desktopRailMq.addEventListener) desktopRailMq.addEventListener('change', onDesktopRailChange);
   }
 
-  const allTocLinks = Array.from(document.querySelectorAll('#desktopToc .toc-link, #mobileTocNav .toc-link'));
-  const uniqueIds = Array.from(new Set(allTocLinks.map((a) => a.getAttribute('data-toc-id')).filter(Boolean)));
-  const headings = uniqueIds
-    .map((id) => ({ id, el: document.getElementById(id) }))
-    .filter((h) => h.el);
+  let allTocLinks = [];
+  let headings = [];
 
   const updateToc = () => {
     if (!headings.length) return;
@@ -198,6 +195,16 @@ if (DATA) {
       }
     });
   };
+
+  const refreshTocTargets = () => {
+    allTocLinks = Array.from(document.querySelectorAll('#desktopToc .toc-link, #mobileTocNav .toc-link'));
+    const uniqueIds = Array.from(new Set(allTocLinks.map((a) => a.getAttribute('data-toc-id')).filter(Boolean)));
+    headings = uniqueIds
+      .map((id) => ({ id, el: document.getElementById(id) }))
+      .filter((h) => h.el);
+    updateToc();
+  };
+  document.addEventListener('pob:static-unlocked', refreshTocTargets);
 
   // 6. Reading progress tracking + mark complete (owner-only persistence; visual bar for all)
   const fill = document.getElementById('readingProgressFill');
@@ -260,5 +267,5 @@ if (DATA) {
     },
     { passive: true }
   );
-  updateToc();
+  refreshTocTargets();
 }

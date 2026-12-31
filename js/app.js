@@ -205,26 +205,150 @@ document.querySelectorAll('[data-rescan-library]').forEach((btn) => {
   });
 });
 
+let floatingPublishHideTimer = null;
+
+function renderFloatingPublishCard({ phase = 'starting', percent = 0, message = '', openUrl = '' }) {
+  clearTimeout(floatingPublishHideTimer);
+  let card = document.getElementById('publishProgressFloat');
+  if (!card) {
+    card = document.createElement('aside');
+    card.id = 'publishProgressFloat';
+    card.className = 'publish-progress-card';
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+    card.innerHTML = `
+      <div class="publish-progress-card-head">
+        <strong class="publish-progress-card-title">🚀 GitHub Pages 同步進度</strong>
+        <button type="button" class="publish-progress-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="publish-progress-head">
+        <span class="publish-progress-msg"></span>
+        <span class="publish-progress-pct">0%</span>
+      </div>
+      <div class="publish-progress-track"><span class="publish-progress-fill" style="width:0%"></span></div>
+      <div class="publish-progress-foot" hidden></div>
+    `;
+    card.querySelector('.publish-progress-close')?.addEventListener('click', () => card.remove());
+    document.body.appendChild(card);
+  }
+  const safePct = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  card.dataset.phase = phase;
+  const msgEl = card.querySelector('.publish-progress-msg');
+  const pctEl = card.querySelector('.publish-progress-pct');
+  const fillEl = card.querySelector('.publish-progress-fill');
+  const footEl = card.querySelector('.publish-progress-foot');
+  if (msgEl) msgEl.textContent = message || '同步中…';
+  if (pctEl) pctEl.textContent = `${safePct}%`;
+  if (fillEl) fillEl.style.width = `${safePct}%`;
+  if (footEl) {
+    footEl.innerHTML = '';
+    if ((phase === 'done' || phase === 'noop') && openUrl && /^https?:\/\//i.test(openUrl)) {
+      const a = document.createElement('a');
+      a.href = openUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'publish-progress-link';
+      a.textContent = `開啟公開站 (${openUrl.replace(/^https?:\/\//i, '')}) ↗`;
+      footEl.appendChild(a);
+      footEl.hidden = false;
+    } else {
+      footEl.hidden = true;
+    }
+  }
+  if (phase === 'done' || phase === 'noop') {
+    floatingPublishHideTimer = setTimeout(() => card.remove(), 9000);
+  }
+}
+
+export async function runPublishWithProgress({ onProgress, useFloatingWidget = false, openUrl = '' } = {}) {
+  const emit = (state) => {
+    if (typeof onProgress === 'function') onProgress(state);
+    if (useFloatingWidget) {
+      renderFloatingPublishCard({
+        ...state,
+        openUrl: openUrl || state.siteUrl || '',
+      });
+    }
+  };
+
+  emit({ phase: 'starting', percent: 5, message: '正在連線並啟動 GitHub Pages 增量同步…' });
+
+  let polling = true;
+  let pollInFlight = false;
+  let pollAbort = null;
+  const stopPolling = () => {
+    polling = false;
+    clearInterval(pollTimer);
+    try {
+      pollAbort?.abort();
+    } catch {}
+    pollAbort = null;
+  };
+  const pollOnce = async () => {
+    if (!polling || pollInFlight) return;
+    pollInFlight = true;
+    pollAbort = new AbortController();
+    try {
+      const r = await fetch('/api/publish/progress', { cache: 'no-store', signal: pollAbort.signal });
+      if (!r.ok || !polling) return;
+      const payload = await r.json().catch(() => null);
+      if (!polling) return;
+      const p = payload?.progress;
+      if (p && p.running) {
+        emit({
+          phase: p.phase || 'uploading',
+          percent: Math.max(8, Number(p.percent) || 10),
+          message: p.message || '正在同步到 GitHub Pages…',
+          siteUrl: p.siteUrl || '',
+          uploadedCount: p.uploadedCount || 0,
+          uploadTotal: p.uploadTotal || 0,
+        });
+      }
+    } catch {} finally {
+      pollInFlight = false;
+    }
+  };
+  const pollTimer = setInterval(pollOnce, 300);
+
+  try {
+    const res = await fetch('/api/publish/github-pages', { method: 'POST' });
+    const data = await res.json().catch(() => ({}));
+    stopPolling();
+    if (res.ok && data.ok) {
+      const phase = data.status === 'noop' ? 'noop' : 'done';
+      const suffix = phase === 'done' ? '（GitHub Pages 約 15–30 秒生效）' : '';
+      const message = `${data.summary || '公開 Blog 已同步到 GitHub Pages'}${suffix}`;
+      emit({
+        phase,
+        percent: 100,
+        message,
+        siteUrl: data.siteUrl || '',
+      });
+      return { ok: true, data, message, phase };
+    }
+    const errMsg = data.error || '發布 GitHub Pages 失敗';
+    emit({ phase: 'error', percent: 100, message: errMsg });
+    return { ok: false, data, error: errMsg };
+  } catch {
+    stopPolling();
+    const errMsg = '網路異常，無法連線至發布服務';
+    emit({ phase: 'error', percent: 100, message: errMsg });
+    return { ok: false, data: {}, error: errMsg };
+  }
+}
+
 document.querySelectorAll('[data-publish-pages]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     if (btn.disabled) return;
     btn.disabled = true;
-    showToast('正在匯出靜態公開 Blog 並推送到 GitHub Pages…');
     try {
-      const res = await fetch('/api/publish/github-pages', { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        showToast(data.summary || '公開 Blog 已發布到 GitHub Pages');
-      } else if (data.code === 'NOT_CONFIGURED') {
+      const out = await runPublishWithProgress({ useFloatingWidget: true });
+      if (!out.ok && out.data?.code === 'NOT_CONFIGURED') {
         showToast('請先在設定頁填入 GitHub Pages 公開倉庫與 Token');
         setTimeout(() => {
           window.location.href = `${BOOT.prefix || ''}/settings#publish`;
         }, 900);
-      } else {
-        showToast(data.error || '發布 GitHub Pages 失敗');
       }
-    } catch {
-      showToast('網路異常，無法連線至發布服務');
     } finally {
       btn.disabled = false;
     }
@@ -277,58 +401,63 @@ if (picksTabs) {
 }
 
 // 6. Interactive 4-step Agent Relay widgets
-document.querySelectorAll('.task-relay[data-relay-steps]').forEach((widget) => {
-  let steps = [];
-  try {
-    steps = JSON.parse(widget.getAttribute('data-relay-steps') || '[]');
-  } catch {
-    return;
-  }
-  if (!steps.length) return;
-  let active = 0;
-  let timer = null;
-  const pills = widget.querySelectorAll('[data-relay-step]');
-  const badge = widget.querySelector('.relay-stage-badge');
-  const heading = widget.querySelector('.relay-stage-heading');
-  const note = widget.querySelector('.relay-stage-note');
-  const toggleBtn = widget.querySelector('[data-relay-toggle]');
-
-  const renderStep = (idx) => {
-    active = (idx + steps.length) % steps.length;
-    const st = steps[active];
-    pills.forEach((p, i) => p.classList.toggle('is-active', i === active));
-    if (badge) badge.textContent = `${st.num} · ${st.source}`;
-    if (heading) heading.textContent = st.title;
-    if (note) note.textContent = st.note;
-  };
-  const stopPlay = () => {
-    clearInterval(timer);
-    timer = null;
-    if (toggleBtn) toggleBtn.textContent = '播放';
-  };
-  pills.forEach((p) =>
-    p.addEventListener('click', () => {
-      stopPlay();
-      renderStep(Number(p.getAttribute('data-relay-step')));
-    })
-  );
-  widget.querySelector('[data-relay-prev]')?.addEventListener('click', () => {
-    stopPlay();
-    renderStep(active - 1);
-  });
-  widget.querySelector('[data-relay-next]')?.addEventListener('click', () => {
-    stopPlay();
-    renderStep(active + 1);
-  });
-  toggleBtn?.addEventListener('click', () => {
-    if (timer) {
-      stopPlay();
-    } else {
-      toggleBtn.textContent = '暫停';
-      timer = setInterval(() => renderStep(active + 1), 2600);
+export function hydrateRelayWidgets(root = document) {
+  root.querySelectorAll('.task-relay[data-relay-steps]').forEach((widget) => {
+    if (widget.dataset.relayBound === '1') return;
+    widget.dataset.relayBound = '1';
+    let steps = [];
+    try {
+      steps = JSON.parse(widget.getAttribute('data-relay-steps') || '[]');
+    } catch {
+      return;
     }
+    if (!steps.length) return;
+    let active = 0;
+    let timer = null;
+    const pills = widget.querySelectorAll('[data-relay-step]');
+    const badge = widget.querySelector('.relay-stage-badge');
+    const heading = widget.querySelector('.relay-stage-heading');
+    const note = widget.querySelector('.relay-stage-note');
+    const toggleBtn = widget.querySelector('[data-relay-toggle]');
+
+    const renderStep = (idx) => {
+      active = (idx + steps.length) % steps.length;
+      const st = steps[active];
+      pills.forEach((p, i) => p.classList.toggle('is-active', i === active));
+      if (badge) badge.textContent = `${st.num} · ${st.source}`;
+      if (heading) heading.textContent = st.title;
+      if (note) note.textContent = st.note;
+    };
+    const stopPlay = () => {
+      clearInterval(timer);
+      timer = null;
+      if (toggleBtn) toggleBtn.textContent = '播放';
+    };
+    pills.forEach((p) =>
+      p.addEventListener('click', () => {
+        stopPlay();
+        renderStep(Number(p.getAttribute('data-relay-step')));
+      })
+    );
+    widget.querySelector('[data-relay-prev]')?.addEventListener('click', () => {
+      stopPlay();
+      renderStep(active - 1);
+    });
+    widget.querySelector('[data-relay-next]')?.addEventListener('click', () => {
+      stopPlay();
+      renderStep(active + 1);
+    });
+    toggleBtn?.addEventListener('click', () => {
+      if (timer) {
+        stopPlay();
+      } else {
+        toggleBtn.textContent = '暫停';
+        timer = setInterval(() => renderStep(active + 1), 2600);
+      }
+    });
   });
-});
+}
+hydrateRelayWidgets(document);
 
 // 7. ⌘K Search Dialog (Keyword + AI Semantic Hybrid)
 const searchModal = document.getElementById('searchModal');
@@ -1040,23 +1169,47 @@ if (publishSection) {
     }
   });
 
+  const progressBox = document.getElementById('pagesProgressBox');
+  const progressMsg = document.getElementById('pagesProgressMsg');
+  const progressPct = document.getElementById('pagesProgressPct');
+  const progressFill = document.getElementById('pagesProgressFill');
+
+  try {
+    const savedPubMsg = sessionStorage.getItem('pob:publish-result');
+    if (savedPubMsg) {
+      sessionStorage.removeItem('pob:publish-result');
+      setPublishMsg('ok', savedPubMsg);
+    }
+  } catch {}
+
+  const updateSettingsProgress = (st) => {
+    if (!progressBox) return;
+    progressBox.hidden = false;
+    progressBox.dataset.phase = st.phase || 'starting';
+    const pct = Math.max(0, Math.min(100, Math.round(Number(st.percent) || 0)));
+    if (progressMsg) progressMsg.textContent = st.message || '同步中…';
+    if (progressPct) progressPct.textContent = `${pct}%`;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+  };
+
   const triggerPublishNow = async (btn) => {
     if (btn) {
       btn.disabled = true;
       btn.dataset.prevLabel = btn.textContent;
-      btn.textContent = '發布中…';
+      btn.textContent = '同步中…';
     }
+    setPublishMsg('', '');
     try {
-      const res = await fetch('/api/publish/github-pages', { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        setPublishMsg('ok', data.summary || '公開 Blog 已發布到 GitHub Pages！');
+      const out = await runPublishWithProgress({ onProgress: updateSettingsProgress });
+      if (out.ok) {
+        try {
+          sessionStorage.setItem('pob:publish-result', out.message);
+        } catch {}
+        setPublishMsg('ok', out.message);
         setTimeout(() => window.location.reload(), 900);
       } else {
-        setPublishMsg('error', data.error || '發布 GitHub Pages 失敗');
+        setPublishMsg('error', out.error || '發布 GitHub Pages 失敗');
       }
-    } catch {
-      setPublishMsg('error', '網路異常，無法完成發布');
     } finally {
       if (btn) {
         btn.disabled = false;

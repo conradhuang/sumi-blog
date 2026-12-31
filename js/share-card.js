@@ -23,7 +23,10 @@ function drawShareCard(canvas, data, targetUrl) {
   const W = canvas.width;
   const H = canvas.height;
   const siteTitle = window.__POB__?.siteTitle || 'Sumi';
-  const siteDomain = window.__POB__?.siteDomain || 'sumi.conrad.myds.me';
+  const siteDomain =
+    !data.readOnly && data.isPublic && data.pagesPublicUrl && data.pagesDomainLabel
+      ? data.pagesDomainLabel
+      : window.__POB__?.siteDomain || 'sumi.conrad.myds.me';
   const qrUrl = targetUrl || window.location.href;
 
   ctx.fillStyle = '#f5efe3';
@@ -119,7 +122,7 @@ function resolveShareTargetUrl(data) {
   if (!data) return window.location.href;
   if (data.readOnly) return data.shareUrl || window.location.href;
   if (data.activeShare?.url && !data.isPublic) return data.activeShare.url;
-  if (data.isPublic) return data.publicUrl || window.location.href;
+  if (data.isPublic) return data.pagesPublicUrl || data.publicUrl || window.location.href;
   if (data.activeShare?.url) return data.activeShare.url;
   return data.shareUrl || window.location.href;
 }
