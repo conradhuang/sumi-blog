@@ -2,7 +2,7 @@
 
 > Conrad 的個人知識誌與實戰筆記 (https://blog.secondbrain.one)
 
-收錄統計：0 篇實戰指南 · 0 篇精選收錄 · 2 篇部落格。
+收錄統計：0 篇實戰指南 · 0 篇精選收錄 · 1 篇部落格。
 
 ## 站台導覽
 - [首頁時間軸](https://blog.secondbrain.one/)
@@ -15,5 +15,3 @@
 ## 部落格
 
 - [關於 Google 的 Hydrogen、Carbon 模型資料外洩](https://blog.secondbrain.one/blog/google-hydrogen-carbon) (2026-12-30)：今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參
-- [測試文章](https://blog.secondbrain.one/blog/20261228-dfcda4) (2026-12-27)：為什麼有 Sumi？
-因為我想要有自己的發言空間。
