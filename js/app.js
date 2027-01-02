@@ -1,3 +1,9 @@
+import {
+  formatPlaybackSpeed,
+  applyMediaPlaybackSpeed,
+  openPlaybackSpeedPopover,
+} from './playback-speed.js';
+
 const BOOT = window.__POB__ || {};
 
 const activeScrollLocks = new Set();
@@ -81,24 +87,22 @@ if (styleWrap && styleToggleBtn && stylePopover) {
 document.querySelectorAll('[data-set-style]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const styleId = btn.getAttribute('data-set-style');
-    const preferredMode = btn.getAttribute('data-default-mode');
+    const preferredMode = btn.getAttribute('data-default-mode') === 'dark' ? 'dark' : 'light';
     if (!styleId) return;
     document.documentElement.setAttribute('data-style', styleId);
+    document.documentElement.setAttribute('data-theme', preferredMode);
+    let savedReaderFont = '';
     try {
       localStorage.setItem('pob:style', styleId);
-      if (styleId === 'midnight-deck' && preferredMode === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        localStorage.setItem('pob:theme', 'dark');
-      } else if (preferredMode === 'light' && document.documentElement.getAttribute('data-theme') === 'dark') {
-        // Keep user's dark mode unless they explicitly switched away from dark-first default
-      }
-      if (!localStorage.getItem('pob:reader-font')) {
-        document.documentElement.setAttribute(
-          'data-reader-font',
-          styleId === 'kyoto-codex' || styleId === 'literary-folio' ? 'serif' : 'sans'
-        );
-      }
+      localStorage.setItem('pob:theme', preferredMode);
+      savedReaderFont = localStorage.getItem('pob:reader-font') || '';
     } catch {}
+    if (!savedReaderFont) {
+      document.documentElement.setAttribute(
+        'data-reader-font',
+        styleId === 'kyoto-codex' || styleId === 'literary-folio' ? 'serif' : 'sans'
+      );
+    }
     syncStyleButtons();
     closeStylePopover();
   });
@@ -643,7 +647,7 @@ document.querySelectorAll('form[data-auth-form]').forEach((form) => {
       if (okBox) {
         okBox.textContent =
           data.delivered === 'log'
-            ? '重設連結已產生！目前未設定 SMTP，請到 Synology / Portainer 容器日誌查看重設連結。'
+            ? '重設連結已產生！目前未設定寄信服務，請至伺服器日誌查看重設連結。'
             : '若該信箱存在，我們已寄出 15 分鐘內有效的重設連結，請檢查收件匣。';
         okBox.hidden = false;
       }
@@ -763,8 +767,6 @@ document.getElementById('rescanAndSyncBtn')?.addEventListener('click', async () 
 });
 
 // 10. Interactive Inline Audio Embed Cards (.audio-embed-card)
-const AUDIO_CARD_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
-
 function fmtAudioCardTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return '--:--';
   const s = Math.floor(sec);
@@ -790,7 +792,17 @@ export function hydrateAudioEmbedCards(root = document) {
     const speedBtn = card.querySelector('[data-audio-speed]');
     if (!audio || !playBtn || !seekEl) continue;
 
-    let speedIdx = 1; // 1x default
+    let cardSpeed = 1;
+    applyMediaPlaybackSpeed(audio, cardSpeed);
+    const syncSpeedLabel = () => {
+      if (!speedBtn) return;
+      speedBtn.textContent = `${formatPlaybackSpeed(cardSpeed)} ▾`;
+      speedBtn.classList.toggle('is-active', cardSpeed !== 1);
+      speedBtn.setAttribute('aria-haspopup', 'dialog');
+      speedBtn.setAttribute('aria-controls', 'audioSpeedPopover');
+      if (!speedBtn.hasAttribute('aria-expanded')) speedBtn.setAttribute('aria-expanded', 'false');
+    };
+    syncSpeedLabel();
 
     const syncUi = () => {
       const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
@@ -813,7 +825,7 @@ export function hydrateAudioEmbedCards(root = document) {
         document.querySelectorAll('audio.audio-embed-native').forEach((other) => {
           if (other !== audio && !other.paused) other.pause();
         });
-        audio.playbackRate = AUDIO_CARD_SPEEDS[speedIdx];
+        applyMediaPlaybackSpeed(audio, cardSpeed);
         try {
           await audio.play();
         } catch {
@@ -837,12 +849,21 @@ export function hydrateAudioEmbedCards(root = document) {
 
     speedBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      speedIdx = (speedIdx + 1) % AUDIO_CARD_SPEEDS.length;
-      const nextSpeed = AUDIO_CARD_SPEEDS[speedIdx];
-      audio.playbackRate = nextSpeed;
-      speedBtn.textContent = `${nextSpeed}x`;
+      openPlaybackSpeedPopover({
+        anchorEl: speedBtn,
+        currentSpeed: cardSpeed,
+        preferPlacement: 'bottom',
+        repositionOnScroll: true,
+        onChange: (nextSpeed) => {
+          cardSpeed = applyMediaPlaybackSpeed(audio, nextSpeed);
+          syncSpeedLabel();
+        },
+      });
     });
 
+    audio.addEventListener('loadedmetadata', () => {
+      applyMediaPlaybackSpeed(audio, cardSpeed);
+    });
     ['loadedmetadata', 'durationchange', 'timeupdate', 'play', 'pause', 'ended'].forEach((ev) => {
       audio.addEventListener(ev, syncUi);
     });

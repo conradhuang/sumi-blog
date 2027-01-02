@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-style="kyoto-codex" data-theme="light" data-reader-font="sans" data-reader-size="md" data-reader-width="medium">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>如何把 Gemini App 變成專屬個人營養顧問 · Sumi</title>
+  <meta name="description" content="一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也" />
+  <link rel="canonical" href="https://blog.secondbrain.one/en/gemini-app" />
+  <meta property="og:title" content="如何把 Gemini App 變成專屬個人營養顧問 · Sumi" />
+  <meta property="og:description" content="一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://blog.secondbrain.one/en/gemini-app" />
+  <link rel="alternate" type="application/rss+xml" title="Sumi RSS" href="/rss.xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles/main.css?v=2.7.0" />
+  <link rel="stylesheet" href="/styles/themes.css?v=2.7.0" />
+  <script>
+    (function(){
+      try {
+        var r = document.documentElement;
+        var validStyles = ["kyoto-codex","swiss-monograph","botanical-sanctuary","midnight-deck","literary-folio","warm-paper"];
+        var st = localStorage.getItem('pob:style') || "kyoto-codex";
+        if (validStyles.indexOf(st) === -1) st = "kyoto-codex";
+        r.setAttribute('data-style', st);
+        var theme = localStorage.getItem('pob:theme');
+        if (!theme) {
+          if (st === 'midnight-deck') theme = 'dark';
+          else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+          else theme = 'light';
+        }
+        if (theme === 'dark' || theme === 'light') r.setAttribute('data-theme', theme);
+        var font = localStorage.getItem('pob:reader-font');
+        if (font === 'serif' || font === 'sans') r.setAttribute('data-reader-font', font);
+        else if (st === 'kyoto-codex' || st === 'literary-folio') r.setAttribute('data-reader-font', 'serif');
+        var size = localStorage.getItem('pob:reader-size');
+        if (size === 'sm' || size === 'md' || size === 'lg') r.setAttribute('data-reader-size', size);
+        var w = localStorage.getItem('pob:reader-width');
+        if (w === 'narrow' || w === 'medium' || w === 'wide') r.setAttribute('data-reader-width', w);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="">
+  <div class="home-shell">
+    <header class="home-header">
+        <a class="brand" href="/en">
+          <span class="brand-icon-wrap"><img src="/icon.svg" alt="" width="24" height="24" /></span>
+          <span class="brand-name">Sumi</span>
+          <span class="domain-plaque">blog.secondbrain.one</span>
+        </a>
+        <nav class="topnav" aria-label="Primary Navigation">
+          <a href="/en/blog" class="topnav-link is-active">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="header-search-btn" data-open-search aria-label="Search articles (⌘K)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span class="header-search-label">Search</span>
+                  <kbd class="header-search-kbd">⌘K</kbd>
+                </button>
+          
+          <div class="style-picker-wrap desktop-only-action" data-style-wrap>
+            <button type="button" class="style-picker-trigger" data-style-toggle aria-label="Reading Theme &amp; Layout" aria-expanded="false">
+              <span class="style-trigger-dot" aria-hidden="true"></span>
+              <span>Style</span>
+            </button>
+            <div class="style-picker-popover" hidden role="menu" aria-label="Reading Theme &amp; Layout">
+              <div class="style-picker-title">Reading Theme &amp; Layout</div>
+              <div class="style-picker-list"><button type="button" class="style-opt" data-set-style="kyoto-codex" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#f6f4ee"></i><i style="background:#264b5d"></i><i style="background:#b23a2b"></i></span>
+        <span class="style-opt-label">Kyoto Codex</span>
+      </button><button type="button" class="style-opt" data-set-style="swiss-monograph" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#0047ab"></i><i style="background:#d9381e"></i></span>
+        <span class="style-opt-label">Swiss Monograph</span>
+      </button><button type="button" class="style-opt" data-set-style="botanical-sanctuary" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#eaf0e8"></i><i style="background:#2d624a"></i><i style="background:#9c7830"></i></span>
+        <span class="style-opt-label">Botanical Study</span>
+      </button><button type="button" class="style-opt" data-set-style="midnight-deck" data-default-mode="dark">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#0b0e14"></i><i style="background:#7aa2f7"></i><i style="background:#e6b450"></i></span>
+        <span class="style-opt-label">Midnight Deck</span>
+      </button><button type="button" class="style-opt" data-set-style="literary-folio" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#f8f4ed"></i><i style="background:#7c2228"></i><i style="background:#181412"></i></span>
+        <span class="style-opt-label">Literary Folio</span>
+      </button><button type="button" class="style-opt" data-set-style="warm-paper" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#faf8f4"></i><i style="background:#f2c45a"></i><i style="background:#9a561a"></i></span>
+        <span class="style-opt-label">Warm Paper</span>
+      </button></div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn theme-toggle-btn desktop-only-action" data-theme-toggle aria-label="Toggle dark/light theme">
+            <span class="theme-icon-sun" aria-hidden="true">☀</span>
+            <span class="theme-icon-moon" aria-hidden="true">☾</span>
+          </button>
+          <a class="locale-toggle-btn desktop-only-action" href="/gemini-app" data-locale-switch="zh">中文</a>
+          
+          <button type="button" class="icon-btn mobile-nav-toggle" id="mobileNavToggle" data-mobile-nav-open aria-label="Open menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+          </button>
+        </div>
+      </header>
+    <main class="main-stage">
+      
+    <div class="reading-progress-bar" aria-hidden="true"><span id="readingProgressFill" style="width:0%"></span></div>
+
+    <div class="reader-layout is-readonly-reader" data-reader-root>
+      <aside class="reader-toc-rail" aria-label="Contents">
+        <a class="reader-back-link" href="/en/blog">← Back Blog</a>
+        
+      </aside>
+
+      <div class="reader-mobile-bar">
+        <a class="reader-mobile-back" href="/en/blog">← Back Blog</a>
+        
+      </div>
+
+      <article class="reader-paper">
+        <header class="article-hero">
+          <div class="article-hero-pills">
+            <span class="issue-pill pill-blog">Blog</span>
+            <span class="timeline-topic">notes</span>
+            
+          </div>
+
+          <h1 class="article-title">如何把 Gemini App 變成專屬個人營養顧問</h1>
+          
+
+          <div class="article-byline">
+            <span>Conrad</span>
+            <span>·</span>
+            <time datetime="2027-01-02">2027-01-02</time>
+            <span>·</span>
+            <span>3 min read</span>
+            
+          </div>
+
+          
+
+          <div class="article-toolbar">
+            <div class="typography-popover-wrap" data-typo-wrap>
+              <button type="button" class="tool-pill" data-typo-toggle aria-label="Typography settings" aria-expanded="false">Aa</button>
+              <div class="typography-popover" hidden>
+                <div class="typo-row typo-row-2">
+                  <button type="button" class="typo-opt" data-set-font="sans">Sans</button>
+                  <button type="button" class="typo-opt" data-set-font="serif">Serif</button>
+                </div>
+                <div class="typo-row typo-row-3">
+                  <button type="button" class="typo-opt" data-set-size="sm">A-</button>
+                  <button type="button" class="typo-opt" data-set-size="md">Default</button>
+                  <button type="button" class="typo-opt" data-set-size="lg">A+</button>
+                </div>
+                <div class="typo-row typo-row-3">
+                  <button type="button" class="typo-opt" data-set-width="narrow">Narrow</button>
+                  <button type="button" class="typo-opt" data-set-width="medium">Balanced</button>
+                  <button type="button" class="typo-opt" data-set-width="wide">Wide</button>
+                </div>
+              </div>
+            </div>
+
+            
+            <button type="button" class="tool-pill" id="focusModeBtn" aria-pressed="false" aria-label="Toggle distraction-free focus mode">◐ Focus</button>
+            
+            <button type="button" class="tool-pill" id="copyMarkdownBtn">Copy Markdown</button>
+            <button type="button" class="tool-pill" id="openShareBtn">Share</button>
+            
+          </div>
+
+          <!-- Audio Companion Hero Play Bar -->
+          <div class="audio-hero-bar">
+            <button type="button" class="audio-play-hero" id="audioHeroPlayBtn">
+              <span class="audio-play-icon" aria-hidden="true">▶</span>
+              <span id="audioHeroLabel">Listen</span>
+              <span class="audio-hero-meta" id="audioHeroDuration">3:52</span>
+              <span class="audio-provider-tag" id="audioProviderTag">Browser Speech</span>
+            </button>
+          </div>
+
+          
+        </header>
+
+        <div class="long-form" id="articleBody">
+          <p data-para-id="p-0" data-para-hash="4ae059160b">去年十一月底做完健康檢查沒多久，量到人生新高的體重，於是我開始讓 Gemini App 幫我追蹤每一餐，變成我的個人專屬健康顧問。</p>
+<p data-para-id="p-1" data-para-hash="4b7fd36d5c">一開始先讓他知道我的健康狀況、想要達成的目標，跟他討論一個合理的實行計畫；像公司平日有供應早午餐，大約有哪些餐點選擇等等；甚至把幾年來的健康檢查電子檔案也分享給他，讓他知道我的記錄。</p>
+<p data-para-id="p-2" data-para-hash="954aaaf26e">接著讓他做一個互動式網頁當作儀表板，追蹤每一餐、每一天的狀況，一開始我只是拿自己來做個實驗，我也不知道到底有沒有用，不過實行了四周左右，成果比我當初預期的要好太多 - 大約減了三公斤多，而且肌肉量沒什麼掉，代表減掉的都是脂肪。其他的作息、運動等沒什麼變化，一樣一週打一次籃球，跑步兩次左右，但體重和身體組成和四周前相比，變好很多。</p>
+<p data-para-id="p-3" data-para-hash="717c2f0d06">如果你也想試試看，以下是你需要的一切：</p>
+<ol><li data-para-id="p-4" data-para-hash="ad32443cc3">一台可以量測 inbody 的體重計，每天起床或是固定時間量測一次體重，把數據分享給 Gemini</li><li data-para-id="p-5" data-para-hash="208b2e0e86">一台安裝好 Gemini App 的手機(或其他支援多模態，能夠辨識圖片的 AI 也可以） </li><li data-para-id="p-6" data-para-hash="e8745f8e4e">每餐開動前，先拍幾張照片分享給 Gemini，讓他幫你估計這一餐會吃進多少營養素就可以了。我甚至後來在開動前會前問他，我的餐盤裡，有沒有什麼不該吃的？如果有的話，我就跳過。</li></ol>
+<p data-para-id="p-7" data-para-hash="445a3c7c22">我有幾點心得：</p>
+<ol><li data-para-id="p-8" data-para-hash="da7186cb70">膽固醇過高不是沒有原因的。照我以前的飲食習慣，很容易就會每天攝取過量的鈉、飽和脂肪、熱量；而且幾乎每天攝取的纖維、鈣、蛋白質都不夠。</li><li data-para-id="p-9" data-para-hash="7d7efdf1e3">菜跟水要吃的量，比原本以為的多很多。真的開始算每日 25g 纖維跟 2500cc 以上的水分才發現，平常吃的量根本不到一半。</li><li data-para-id="p-10" data-para-hash="05ba34542b">對在控膽固醇的人來說，濾紙手沖咖啡比義式咖啡友善，因為濾紙可以把絕大部分的咖啡醇（cafestol）濾掉，而咖啡醇會讓 LDL 壞膽固醇升高。</li><li data-para-id="p-11" data-para-hash="ea448cdd35">蘋果帶皮吃，纖維直接多將近一倍。果皮上有大量的非水溶性纖維（助腸胃蠕動），果皮與近皮層也是水溶性果膠（幫忙代謝 LDL 膽固醇的主力）跟多酚密度最高的地方，現在都直接洗乾淨連皮啃。</li><li data-para-id="p-12" data-para-hash="342f284c88">嫩豆腐幾乎沒什麼鈣，板豆腐跟白豆干才是補鈣大王。滑嫩的盒裝嫩豆腐每 100g 鈣只有十幾毫克（成分表寫的碳酸鈣只是微量消泡劑）；真正加了「硫酸鈣」凝固的板豆腐跟白豆干，鈣含量直接高出 10 到 20 倍。</li></ol>
+<p data-para-id="p-13" data-para-hash="0fff267548">以下是我使用的 prompt：</p>
+<div class="code-card">
+          <div class="code-card-head">
+            <span class="code-lang">code</span>
+            <button type="button" class="copy-chip" data-copy-text="請擔任我的專屬營養師與健康運動教練，陪我長期追蹤飲食、體組成與運動。請用繁體中文（台灣日常食物與外食語境）、誠實直白不哄人的語氣給我具體建議。
+
+【我的基本資料與目標】
+- 性別／年齡／身高：[例如：男／40歲／174 cm]
+- 目前體重／體脂：[例如：72 kg／22%]
+- 健康與體態目標：[例如：減脂保肌降到 66 kg、降 LDL 壞膽固醇、控血糖、補鈣]
+- 飲食習慣與禁忌：[例如：平日外食為主、不吃生魚片與堅果、家中沒有微波爐]
+- 運動習慣：[例如：每週慢跑 2–3 次、居家肌力]
+- （選填）我稍後會附上最近的健檢報告或體脂計截圖，請一併納入目標設定。
+
+【請幫我做這三件事】
+1. 根據我的資料，幫我設定每日營養目標（熱量、蛋白質、碳水、總脂肪、飽和脂肪、膳食纖維、鈣、鈉、飲水量），並簡短說明為什麼這樣訂。
+2. 建立一個「單頁互動式 HTML 健康追蹤儀表板」，包含四個分頁：
+   - 總覽（今日熱量與關鍵營養素進度條、最新體重體脂卡片）
+   - 飲食紀錄（每日餐點明細、各項營養素達標狀態、可切換日期）
+   - 體組成趨勢（體重、體脂率、去脂體重／肌肉量折線圖）
+   - 運動紀錄（時間、距離／消耗、心率與訓練筆記）
+3. 以後這個對話就是我的健康帳本：只要我丟「餐點照片、營養標示、體脂計截圖、或運動紀錄截圖」，請自動幫我估算營養素、給出直白的點評與下一餐微調建議，並直接把新資料更新到這份互動式儀表板裡（如果我還沒吃完，等我拍剩菜再正式入帳）。">複製程式碼</button>
+          </div>
+          <pre><code class="lang-plain">請擔任我的專屬營養師與健康運動教練，陪我長期追蹤飲食、體組成與運動。請用繁體中文（台灣日常食物與外食語境）、誠實直白不哄人的語氣給我具體建議。
+
+【我的基本資料與目標】
+- 性別／年齡／身高：[例如：男／40歲／174 cm]
+- 目前體重／體脂：[例如：72 kg／22%]
+- 健康與體態目標：[例如：減脂保肌降到 66 kg、降 LDL 壞膽固醇、控血糖、補鈣]
+- 飲食習慣與禁忌：[例如：平日外食為主、不吃生魚片與堅果、家中沒有微波爐]
+- 運動習慣：[例如：每週慢跑 2–3 次、居家肌力]
+- （選填）我稍後會附上最近的健檢報告或體脂計截圖，請一併納入目標設定。
+
+【請幫我做這三件事】
+1. 根據我的資料，幫我設定每日營養目標（熱量、蛋白質、碳水、總脂肪、飽和脂肪、膳食纖維、鈣、鈉、飲水量），並簡短說明為什麼這樣訂。
+2. 建立一個「單頁互動式 HTML 健康追蹤儀表板」，包含四個分頁：
+   - 總覽（今日熱量與關鍵營養素進度條、最新體重體脂卡片）
+   - 飲食紀錄（每日餐點明細、各項營養素達標狀態、可切換日期）
+   - 體組成趨勢（體重、體脂率、去脂體重／肌肉量折線圖）
+   - 運動紀錄（時間、距離／消耗、心率與訓練筆記）
+3. 以後這個對話就是我的健康帳本：只要我丟「餐點照片、營養標示、體脂計截圖、或運動紀錄截圖」，請自動幫我估算營養素、給出直白的點評與下一餐微調建議，並直接把新資料更新到這份互動式儀表板裡（如果我還沒吃完，等我拍剩菜再正式入帳）。</code></pre>
+        </div>
+<p data-para-id="p-14" data-para-hash="c2534968a6">AI 的進步日新月異，十年以後的世界會變成什麼樣子很難預測。但我知道，有一件事情，十年之後也不會變，就是持續投資自己，像是讓自己變得更健康、持續學習等等。隨著 AI 助力生醫領域的發展，我們這一代人，很有可能把平均壽命再往上拉一大截，如何讓自己活得更健康，不管是十年前或是十年後，都會是不變的課題</p>
+        </div>
+
+        <div class="article-end-actions">
+          <div class="end-share-banner">
+            <span>Worth keeping for later?</span>
+            <button type="button" class="btn-secondary" id="bottomShareBtn">Create Share Card</button>
+          </div>
+          <nav class="chapter-pager" aria-label="Chapter pager">
+                  <span></span>
+                  <a class="pager-card pager-next" href="/en/google-hydrogen-carbon">
+                          <span class="pager-label">Next →</span>
+                          <span class="pager-title">關於 Google 的 Hydrogen、Carbon 模型資料外洩</span>
+                        </a>
+                </nav>
+        </div>
+
+        <section class="related-section">
+                <h2>Further Reading</h2>
+                <div class="related-grid">
+                  <a class="related-card" href="/en/google-hydrogen-carbon">
+                        <span class="issue-pill pill-blog">Blog</span>
+                        <h3>關於 Google 的 Hydrogen、Carbon 模型資料外洩</h3>
+                        <p>今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參</p>
+                      </a>
+                </div>
+              </section>
+      </article>
+
+      
+    </div>
+
+    
+
+    
+
+    <!-- Floating Audio Companion Mini-Player Dock -->
+    <div class="audio-dock" id="audioDock" hidden role="region" aria-label="Audio companion mini-player">
+      <div class="audio-dock-top">
+        <div class="audio-dock-status">
+          <span class="audio-wave" id="audioWave"><i></i><i></i><i></i></span>
+          <span class="audio-dock-label" id="audioDockLabel">Ready · Tap any paragraph to jump</span>
+        </div>
+        <button type="button" class="icon-btn audio-close-btn" id="audioCloseBtn" aria-label="Close audio player">✕</button>
+      </div>
+      <div class="audio-dock-controls">
+        <div class="audio-transport">
+          <button type="button" class="audio-skip-btn" id="audioBackBtn" aria-label="Back 15 seconds">-15s</button>
+          <button type="button" class="audio-toggle-btn" id="audioPlayPauseBtn" aria-label="Play or pause">▶</button>
+          <button type="button" class="audio-skip-btn" id="audioFwdBtn" aria-label="Forward 15 seconds">+15s</button>
+        </div>
+        <div class="audio-scrubber-wrap">
+          <span class="audio-time" id="audioCurTime">0:00</span>
+          <input type="range" id="audioScrubber" min="0" max="100" step="0.1" value="0" aria-label="Playback progress" />
+          <span class="audio-time" id="audioTotTime">3:52</span>
+        </div>
+      </div>
+      <div class="audio-dock-tools">
+        <button type="button" class="audio-chip is-active" id="audioAutoScrollBtn">Auto-scroll</button>
+        <button type="button" class="audio-chip" id="audioLocateBtn">Locate</button>
+        <button type="button" class="audio-chip" id="audioSpeedBtn" aria-label="Change playback speed" aria-haspopup="dialog" aria-controls="audioSpeedPopover" aria-expanded="false">1x ▾</button>
+      </div>
+      <audio id="articleAudioEl" preload="none"></audio>
+    </div>
+
+    <script>window.__POB_READER__ = {"kind":"blog","slug":"gemini-app","locale":"zh","title":"如何把 Gemini App 變成專屬個人營養顧問","summary":"一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也","date":"2027-01-02","readingMinutes":3,"kindLabel":"Blog","rawMarkdown":"---\ntitle: 如何把 Gemini App 變成專屬個人營養顧問\nsummary: 一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也\ntopic: notes\ndate: 2027-01-02\nupdatedAt: 2027-01-02\npublic: true\n---\n去年十一月底做完健康檢查沒多久，量到人生新高的體重，於是我開始讓 Gemini App 幫我追蹤每一餐，變成我的個人專屬健康顧問。\n\n一開始先讓他知道我的健康狀況、想要達成的目標，跟他討論一個合理的實行計畫；像公司平日有供應早午餐，大約有哪些餐點選擇等等；甚至把幾年來的健康檢查電子檔案也分享給他，讓他知道我的記錄。\n\n接著讓他做一個互動式網頁當作儀表板，追蹤每一餐、每一天的狀況，一開始我只是拿自己來做個實驗，我也不知道到底有沒有用，不過實行了四周左右，成果比我當初預期的要好太多 - 大約減了三公斤多，而且肌肉量沒什麼掉，代表減掉的都是脂肪。其他的作息、運動等沒什麼變化，一樣一週打一次籃球，跑步兩次左右，但體重和身體組成和四周前相比，變好很多。\n\n如果你也想試試看，以下是你需要的一切：\n1. 一台可以量測 inbody 的體重計，每天起床或是固定時間量測一次體重，把數據分享給 Gemini\n2.  一台安裝好 Gemini App 的手機(或其他支援多模態，能夠辨識圖片的 AI 也可以） \n3. 每餐開動前，先拍幾張照片分享給 Gemini，讓他幫你估計這一餐會吃進多少營養素就可以了。我甚至後來在開動前會前問他，我的餐盤裡，有沒有什麼不該吃的？如果有的話，我就跳過。\n\n我有幾點心得：\n1. 膽固醇過高不是沒有原因的。照我以前的飲食習慣，很容易就會每天攝取過量的鈉、飽和脂肪、熱量；而且幾乎每天攝取的纖維、鈣、蛋白質都不夠。\n2. 菜跟水要吃的量，比原本以為的多很多。真的開始算每日 25g 纖維跟 2500cc 以上的水分才發現，平常吃的量根本不到一半。\n3. 對在控膽固醇的人來說，濾紙手沖咖啡比義式咖啡友善，因為濾紙可以把絕大部分的咖啡醇（cafestol）濾掉，而咖啡醇會讓 LDL 壞膽固醇升高。\n4. 蘋果帶皮吃，纖維直接多將近一倍。果皮上有大量的非水溶性纖維（助腸胃蠕動），果皮與近皮層也是水溶性果膠（幫忙代謝 LDL 膽固醇的主力）跟多酚密度最高的地方，現在都直接洗乾淨連皮啃。\n5. 嫩豆腐幾乎沒什麼鈣，板豆腐跟白豆干才是補鈣大王。滑嫩的盒裝嫩豆腐每 100g 鈣只有十幾毫克（成分表寫的碳酸鈣只是微量消泡劑）；真正加了「硫酸鈣」凝固的板豆腐跟白豆干，鈣含量直接高出 10 到 20 倍。\n\n以下是我使用的 prompt：\n```\n請擔任我的專屬營養師與健康運動教練，陪我長期追蹤飲食、體組成與運動。請用繁體中文（台灣日常食物與外食語境）、誠實直白不哄人的語氣給我具體建議。\n\n【我的基本資料與目標】\n- 性別／年齡／身高：[例如：男／40歲／174 cm]\n- 目前體重／體脂：[例如：72 kg／22%]\n- 健康與體態目標：[例如：減脂保肌降到 66 kg、降 LDL 壞膽固醇、控血糖、補鈣]\n- 飲食習慣與禁忌：[例如：平日外食為主、不吃生魚片與堅果、家中沒有微波爐]\n- 運動習慣：[例如：每週慢跑 2–3 次、居家肌力]\n- （選填）我稍後會附上最近的健檢報告或體脂計截圖，請一併納入目標設定。\n\n【請幫我做這三件事】\n1. 根據我的資料，幫我設定每日營養目標（熱量、蛋白質、碳水、總脂肪、飽和脂肪、膳食纖維、鈣、鈉、飲水量），並簡短說明為什麼這樣訂。\n2. 建立一個「單頁互動式 HTML 健康追蹤儀表板」，包含四個分頁：\n   - 總覽（今日熱量與關鍵營養素進度條、最新體重體脂卡片）\n   - 飲食紀錄（每日餐點明細、各項營養素達標狀態、可切換日期）\n   - 體組成趨勢（體重、體脂率、去脂體重／肌肉量折線圖）\n   - 運動紀錄（時間、距離／消耗、心率與訓練筆記）\n3. 以後這個對話就是我的健康帳本：只要我丟「餐點照片、營養標示、體脂計截圖、或運動紀錄截圖」，請自動幫我估算營養素、給出直白的點評與下一餐微調建議，並直接把新資料更新到這份互動式儀表板裡（如果我還沒吃完，等我拍剩菜再正式入帳）。\n```\n\nAI 的進步日新月異，十年以後的世界會變成什麼樣子很難預測。但我知道，有一件事情，十年之後也不會變，就是持續投資自己，像是讓自己變得更健康、持續學習等等。隨著 AI 助力生醫領域的發展，我們這一代人，很有可能把平均壽命再往上拉一大截，如何讓自己活得更健康，不管是十年前或是十年後，都會是不變的課題","readOnly":true,"shareMode":"public","isPublic":true,"publicUrl":"https://blog.secondbrain.one/en/gemini-app","pagesPublicUrl":"","pagesSiteUrl":"","pagesDomainLabel":"","pagesConfigured":false,"pagesHasPassword":false,"pagesAutoOnPublish":false,"shareUrl":"https://blog.secondbrain.one/en/gemini-app","activeShare":null,"annotations":[],"progress":null,"audioManifest":{"mode":"browser","provider":"browser","cached":false,"audioUrl":"","totalDuration":231.8,"segments":[{"id":"p-0","text":"去年十一月底做完健康檢查沒多久，量到人生新高的體重，於是我開始讓 Gemini App 幫我追蹤每一餐，變成我的個人專屬健康顧問。","start":0,"end":13.24},{"id":"p-1","text":"一開始先讓他知道我的健康狀況、想要達成的目標，跟他討論一個合理的實行計畫；像公司平日有供應早午餐，大約有哪些餐點選擇等等；甚至把幾年來的健康檢查電子檔案也分享給他，讓他知道我的記錄。","start":13.24,"end":34.52},{"id":"p-2","text":"接著讓他做一個互動式網頁當作儀表板，追蹤每一餐、每一天的狀況，一開始我只是拿自己來做個實驗，我也不知道到底有沒有用，不過實行了四周左右，成果比我當初預期的要好太多 - 大約減了三公斤多，而且肌肉量沒什麼掉，代表減掉的都是脂肪。其他的作息、運動等沒什麼變化，一樣一週打一次籃球，跑步兩次左右，但體重和身體組成和四周前相比，變好很多。","start":34.52,"end":72.24},{"id":"p-3","text":"如果你也想試試看，以下是你需要的一切：","start":72.24,"end":76.61},{"id":"p-4","text":"一台可以量測 inbody 的體重計，每天起床或是固定時間量測一次體重，把數據分享給 Gemini","start":76.61,"end":85.32},{"id":"p-5","text":"一台安裝好 Gemini App 的手機(或其他支援多模態，能夠辨識圖片的 AI 也可以）","start":85.32,"end":92.82},{"id":"p-6","text":"每餐開動前，先拍幾張照片分享給 Gemini，讓他幫你估計這一餐會吃進多少營養素就可以了。我甚至後來在開動前會前問他，我的餐盤裡，有沒有什麼不該吃的？如果有的話，我就跳過。","start":92.82,"end":111.87},{"id":"p-7","text":"我有幾點心得：","start":111.87,"end":113.46},{"id":"p-8","text":"膽固醇過高不是沒有原因的。照我以前的飲食習慣，很容易就會每天攝取過量的鈉、飽和脂肪、熱量；而且幾乎每天攝取的纖維、鈣、蛋白質都不夠。","start":113.46,"end":128.87},{"id":"p-9","text":"菜跟水要吃的量，比原本以為的多很多。真的開始算每日 25g 纖維跟 2500cc 以上的水分才發現，平常吃的量根本不到一半。","start":128.87,"end":141.31},{"id":"p-10","text":"對在控膽固醇的人來說，濾紙手沖咖啡比義式咖啡友善，因為濾紙可以把絕大部分的咖啡醇（cafestol）濾掉，而咖啡醇會讓 LDL 壞膽固醇升高。","start":141.31,"end":155.26},{"id":"p-11","text":"蘋果帶皮吃，纖維直接多將近一倍。果皮上有大量的非水溶性纖維（助腸胃蠕動），果皮與近皮層也是水溶性果膠（幫忙代謝 LDL 膽固醇的主力）跟多酚密度最高的地方，現在都直接洗乾淨連皮啃。","start":155.26,"end":174.86},{"id":"p-12","text":"嫩豆腐幾乎沒什麼鈣，板豆腐跟白豆干才是補鈣大王。滑嫩的盒裝嫩豆腐每 100g 鈣只有十幾毫克（成分表寫的碳酸鈣只是微量消泡劑）；真正加了「硫酸鈣」凝固的板豆腐跟白豆干，鈣含量直接高出 10 到 20 倍。","start":174.86,"end":195.94},{"id":"p-13","text":"以下是我使用的 prompt：","start":195.94,"end":198.15},{"id":"p-14","text":"AI 的進步日新月異，十年以後的世界會變成什麼樣子很難預測。但我知道，有一件事情，十年之後也不會變，就是持續投資自己，像是讓自己變得更健康、持續學習等等。隨著 AI 助力生醫領域的發展，我們這一代人，很有可能把平均壽命再往上拉一大截，如何讓自己活得更健康，不管是十年前或是十年後，都會是不變的課題","start":198.15,"end":231.8}]},"author":"Conrad"};</script>
+  
+    </main>
+    <footer class="book-colophon">
+      <span>Sumi</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+    </footer>
+  </div>
+  
+      <!-- Mobile Navigation Drawer -->
+      <div class="drawer-backdrop" id="mobileNavBackdrop" data-mobile-nav-close hidden aria-hidden="true"></div>
+      <aside class="mobile-nav-drawer" id="mobileNavDrawer" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Navigation Menu">
+        <div class="mobile-nav-head">
+          <a class="mobile-nav-brand" href="/en">
+            <span class="brand-icon-wrap"><img src="/icon.svg" alt="" width="24" height="24" /></span>
+            <span class="brand-name">Sumi</span>
+          </a>
+          <button type="button" class="icon-btn mobile-nav-close" data-mobile-nav-close aria-label="Close menu">✕</button>
+        </div>
+        <div class="mobile-nav-body">
+          <nav class="mobile-nav-list" aria-label="Primary Navigation">
+            <a href="/en" class="mobile-nav-link">Home</a>
+            <a href="/en/blog" class="mobile-nav-link is-active">Blog</a>
+          </nav>
+          
+          <div class="mobile-nav-sep" role="separator"></div>
+          <div class="mobile-style-section">
+            <div class="mobile-style-heading">Reading Theme &amp; Layout</div>
+            <div class="mobile-style-grid"><button type="button" class="style-opt" data-set-style="kyoto-codex" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#f6f4ee"></i><i style="background:#264b5d"></i><i style="background:#b23a2b"></i></span>
+        <span class="style-opt-label">Kyoto Codex</span>
+      </button><button type="button" class="style-opt" data-set-style="swiss-monograph" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#0047ab"></i><i style="background:#d9381e"></i></span>
+        <span class="style-opt-label">Swiss Monograph</span>
+      </button><button type="button" class="style-opt" data-set-style="botanical-sanctuary" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#eaf0e8"></i><i style="background:#2d624a"></i><i style="background:#9c7830"></i></span>
+        <span class="style-opt-label">Botanical Study</span>
+      </button><button type="button" class="style-opt" data-set-style="midnight-deck" data-default-mode="dark">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#0b0e14"></i><i style="background:#7aa2f7"></i><i style="background:#e6b450"></i></span>
+        <span class="style-opt-label">Midnight Deck</span>
+      </button><button type="button" class="style-opt" data-set-style="literary-folio" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#f8f4ed"></i><i style="background:#7c2228"></i><i style="background:#181412"></i></span>
+        <span class="style-opt-label">Literary Folio</span>
+      </button><button type="button" class="style-opt" data-set-style="warm-paper" data-default-mode="light">
+        <span class="style-opt-dots" aria-hidden="true"><i style="background:#faf8f4"></i><i style="background:#f2c45a"></i><i style="background:#9a561a"></i></span>
+        <span class="style-opt-label">Warm Paper</span>
+      </button></div>
+          </div>
+          <div class="mobile-nav-sep" role="separator"></div>
+          <div class="mobile-nav-prefs">
+            <button type="button" class="mobile-nav-pref-btn" data-theme-toggle aria-label="Toggle dark/light theme">
+              <span class="theme-icon-sun" aria-hidden="true">☀</span>
+              <span class="theme-icon-moon" aria-hidden="true">☾</span>
+              <span>Theme</span>
+            </button>
+            <a class="mobile-nav-pref-btn" href="/gemini-app" data-locale-switch="zh">
+              <span aria-hidden="true">🌐</span>
+              <span>繁體中文</span>
+            </a>
+          </div>
+        </div>
+        
+      </aside>
+      <!-- ⌘K Global & AI Search Dialog -->
+      <div class="modal-backdrop" id="searchModal" hidden aria-hidden="true">
+        <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search">
+          <div class="search-input-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="searchInput" autocomplete="off" placeholder="Search articles, tags, or keywords…" />
+            <button type="button" class="kbd-esc-btn" data-close-search>ESC</button>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+          <div class="search-footer">
+            <div class="search-footer-hints">
+              <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+              <span><kbd>↵</kbd> Open</span>
+              <span><kbd>ESC</kbd> Close</span>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      <!-- Share & Access + HD Share Card Modal -->
+      <div class="modal-backdrop" id="shareModal" hidden aria-hidden="true">
+        <div class="share-dialog" role="dialog" aria-modal="true" aria-label="Share Card">
+          <div class="modal-head">
+            <div>
+              <h3>Share Card</h3>
+              <p>Generate a crisp share card with QR code to copy or save as PNG.</p>
+            </div>
+            <button type="button" class="icon-btn" data-close-share aria-label="Close">✕</button>
+          </div>
+          
+          <div class="share-card-section">
+            
+            <div class="share-canvas-wrap">
+              <canvas id="shareCardCanvas" width="1080" height="1350"></canvas>
+            </div>
+            <div class="share-actions">
+              <button type="button" class="btn-primary" id="shareCopyImgBtn">Copy Image</button>
+              <button type="button" class="btn-secondary" id="shareDownloadBtn">Download PNG</button>
+              <button type="button" class="btn-secondary" id="shareCopyLinkBtn">Copy Link</button>
+            </div>
+            <p class="share-footnote">Rendered locally on Canvas — zero external services</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Lightbox -->
+      <div class="lightbox-backdrop" id="imageLightbox" hidden aria-hidden="true">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image preview">✕</button>
+        <figure class="lightbox-figure">
+          <img id="lightboxImg" src="" alt="" />
+          <figcaption id="lightboxCaption"></figcaption>
+        </figure>
+      </div>
+      <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script>window.__POB__ = {"locale":"en","prefix":"/en","siteTitle":"Sumi","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"Copied","kindLabel":{"articles":"Guide","curated":"Curated","blog":"Blog","skills":"Agent Skill"},"search":{"recommended":"Recommended","emptyTitle":"No matching documents","emptyHint":"Try another keyword or a shorter phrase.","kwBadge":"Keyword"},"share":{"title":"Share Card","subtitle":"Generate a crisp share card with QR code to copy or save as PNG.","copyImage":"Copy Image","downloadImage":"Download PNG","copyLink":"Copy Link","scanHint":"Scan to read full article","footerHint":"Rendered locally on Canvas — zero external services"},"reader":{"copied":"Copied","copyMdDone":"Copied full Markdown","listenBtn":"Listen","resumeListen":"Resume","audioReady":"Ready · Tap any paragraph to jump","audioPreparing":"Preparing audio companion…","audioPaused":"Paused · Tap any paragraph to jump","audioFollowing":"Playing · Auto-following","audioFollowPaused":"Auto-scroll paused · Tap Locate to resume","audioPlayingManual":"Playing · Tap any paragraph to jump","speechUnsupported":"This browser does not support built-in speech synthesis."},"collections":{"tagFilterPrefix":"Filtered by tag:","tagFilterClear":"Clear filter","tagEmpty":"No articles found for this tag."}}};</script>
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/reader.js?v=2.7.0"></script>
+  <script type="module" src="/js/audio-player.js?v=2.7.0"></script>
+  <script type="module" src="/js/share-card.js?v=2.7.0"></script>
+</body>
+</html>

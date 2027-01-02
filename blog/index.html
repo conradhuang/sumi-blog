@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>部落格 · Sumi · 墨頁</title>
-  <meta name="description" content="Conrad 的個人知識誌與實戰筆記" />
+  <meta name="description" content="知識誌、技術筆記與實戰分享" />
   <link rel="canonical" href="https://blog.secondbrain.one/blog" />
   <meta property="og:title" content="部落格 · Sumi · 墨頁" />
-  <meta property="og:description" content="Conrad 的個人知識誌與實戰筆記" />
+  <meta property="og:description" content="知識誌、技術筆記與實戰分享" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://blog.secondbrain.one/blog" />
   <link rel="alternate" type="application/rss+xml" title="Sumi · 墨頁 RSS" href="/rss.xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles/main.css?v=1.15.0" />
-  <link rel="stylesheet" href="/styles/themes.css?v=1.15.0" />
+  <link rel="stylesheet" href="/styles/main.css?v=2.7.0" />
+  <link rel="stylesheet" href="/styles/themes.css?v=2.7.0" />
   <script>
     (function(){
       try {
@@ -53,7 +53,7 @@
           <a href="/blog" class="topnav-link is-active">部落格</a>
         </nav>
         <div class="header-actions">
-          <button type="button" class="header-search-btn" data-open-search aria-label="搜尋全站指南、部落格與精選（⌘K）">
+          <button type="button" class="header-search-btn" data-open-search aria-label="搜尋全站文章（⌘K）">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   <span class="header-search-label">搜尋</span>
                   <kbd class="header-search-kbd">⌘K</kbd>
@@ -110,7 +110,25 @@
     
     
     <div class="blog-list" data-static-tag-list="blog" data-static-base-href="/blog">
-      <a class="blog-card" href="/blog/google-hydrogen-carbon" data-doc-tags="[]">
+      <a class="blog-card" href="/gemini-app" data-doc-tags="[]">
+                  <div class="blog-card-body">
+                    <div class="blog-card-meta">
+                      <span class="issue-pill pill-blog">No. 02</span>
+                      
+                      <time datetime="2027-01-02">2027-01-02</time>
+                      <span>約 3 分鐘閱讀</span>
+                      
+                    </div>
+                    <h2 class="blog-card-title">如何把 Gemini App 變成專屬個人營養顧問</h2>
+                    <p class="blog-card-summary">一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也</p>
+                    
+                  </div>
+                  <div class="blog-card-thumb"><div class="book-cover book-cover-thumb book-cover-generated" style="--cv-a:#e8efe7;--cv-b:#c1d6be;--cv-fg:#395e3a;">
+    <span class="book-spine" aria-hidden="true"></span>
+    <span class="book-cover-badge">BLOG</span>
+    <span class="book-cover-title">如何把 Gemini App 變成專屬個人營養顧問</span>
+  </div></div>
+                </a><a class="blog-card" href="/google-hydrogen-carbon" data-doc-tags="[]">
                   <div class="blog-card-body">
                     <div class="blog-card-meta">
                       <span class="issue-pill pill-blog">No. 01</span>
@@ -133,7 +151,7 @@
   
     </main>
     <footer class="book-colophon">
-      <span>Sumi · 墨頁</span> · <span>Sumi 墨頁 · 自架於 Synology NAS 的個人閱讀、筆記與 AI 工作流部落格</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+      <span>Sumi · 墨頁</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
     </footer>
   </div>
   
@@ -196,7 +214,7 @@
         <div class="search-dialog" role="dialog" aria-modal="true" aria-label="搜尋">
           <div class="search-input-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="searchInput" autocomplete="off" placeholder="搜尋指南、部落格、精選或 Skill 關鍵字…" />
+            <input type="search" id="searchInput" autocomplete="off" placeholder="搜尋文章標題、標籤或關鍵字…" />
             <button type="button" class="kbd-esc-btn" data-close-search>ESC</button>
           </div>
           <div class="search-results" id="searchResults"></div>
@@ -206,7 +224,7 @@
               <span><kbd>↵</kbd> 開啟</span>
               <span><kbd>ESC</kbd> 關閉</span>
             </div>
-            <span class="search-ai-pill">✦ 目前為 SQLite FTS5 本地關鍵字模式</span>
+            
           </div>
         </div>
       </div>
@@ -222,7 +240,7 @@
           </div>
           
           <div class="share-card-section">
-            <div class="share-private-warn" id="sharePrivateWarn" hidden>此文章目前為私密且尚未建立短網址，未登入者掃碼將無法閱讀；請先開啟上方「公開到 Blog」或建立短網址。</div>
+            
             <div class="share-canvas-wrap">
               <canvas id="shareCardCanvas" width="1080" height="1350"></canvas>
             </div>
@@ -245,7 +263,7 @@
         </figure>
       </div>
       <div class="toast-stack" id="toastStack" aria-live="polite"></div>
-  <script>window.__POB__ = {"locale":"zh","prefix":"","siteTitle":"Sumi · 墨頁","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"已複製","kindLabel":{"articles":"實戰指南","curated":"精選收錄","blog":"部落格","skills":"Agent Skill"},"search":{"placeholderAi":"搜尋指南、部落格、精選，或直接描述問題進行 AI 語意搜尋…","placeholderKw":"搜尋指南、部落格、精選或 Skill 關鍵字…","recommended":"推薦閱讀","emptyTitle":"沒有找到相符內容","emptyHint":"可以換一組關鍵字，或在設定頁啟用 AI 語意搜尋。","aiBadge":"AI 語意","hybridBadge":"混合命中","kwBadge":"關鍵字","footerMove":"切換","footerOpen":"開啟","footerClose":"關閉","aiReady":"AI 語意搜尋已啟用","aiFallback":"目前為 SQLite FTS5 本地關鍵字模式"},"share":{"title":"分享卡片","subtitle":"產生含 QR Code 的高畫質卡片，方便存圖或貼進筆記與社群。","copyImage":"複製圖片","downloadImage":"下載 PNG","copyLink":"複製連結","scanHint":"掃碼閱讀完整文章","footerHint":"由純瀏覽器 Canvas 繪製，不經任何第三方服務"},"reader":{"tocTitle":"本篇目錄","tocSections":"{count} 個小節","readMinutes":"約 {minutes} 分鐘閱讀","updated":"更新於","author":"作者","sourceRead":"閱讀原文 ↗","editArticle":"編輯","copyMarkdown":"複製 Markdown","copied":"已複製","share":"分享","shareCard":"產生分享卡片","typography":"閱讀排版設定","fontSans":"非襯線","fontSerif":"襯線","sizeSmall":"A-","sizeMed":"標準","sizeLarge":"A+","widthNarrow":"窄","widthMed":"適中","widthWide":"寬","focusBtn":"專注","focusAria":"切換專注閱讀模式","marginNotesTitle":"段落邊注","notesBtn":"筆記","listenBtn":"聽文章","resumeListen":"續聽","prevChapter":"上一章","nextChapter":"下一章","related":"延伸閱讀","completed":"已讀完","markComplete":"標記已讀完","progressLabel":"閱讀進度","backHome":"← 返回","highlightAction":"高亮","noteAction":"批註","copyAction":"複製","notesEmpty":"選取正文任意文字即可劃線高亮或寫批註。","copyAllNotes":"複製全部筆記","editedNotice":"原文已改動，筆記仍為你保留","jumpTo":"定位","editNote":"編輯批註","addNote":"補寫批註","deleteNote":"刪除","saveNote":"儲存","cancel":"取消","notePlaceholder":"寫下你的想法或延伸重點…","endSharePrompt":"覺得這篇值得留存？","audioCompanionTag":"語音伴讀","audioDockAria":"語音伴讀迷你播放器","audioReady":"準備就緒 · 點擊正文任意段落可直接跳讀","audioPreparing":"正在準備語音伴讀…","audioPaused":"已暫停 · 點擊正文任意段落可直接跳讀","audioFollowing":"正在朗讀 · 自動居中跟隨中","audioFollowPaused":"已暫停自動跟隨 · 點「定位段落」恢復居中","audioPlayingManual":"正在朗讀 · 點擊正文任意段落可直接跳讀","audioAutoScroll":"自動捲動","audioLocate":"定位段落","audioSpeedAria":"切換播放倍速","audioCloseAria":"關閉語音播放器","audioBackAria":"快退 15 秒","audioFwdAria":"快進 15 秒","audioPlayPauseAria":"播放或暫停","audioScrubberAria":"播放進度","copyMdDone":"已複製整篇 Markdown 原文","browserSpeechTag":"瀏覽器朗讀","markedDone":"已標記為讀完","unmarkedDone":"已取消讀完標記","copiedSelection":"已複製選取文字","addedHighlight":"已加入高亮","updatedNote":"批註已更新","savedNote":"批註已儲存","deletedNote":"已刪除筆記","copiedAllNotes":"已複製全部劃線與批註（Markdown 格式）","speechUnsupported":"此瀏覽器不支援內建語音朗讀，請在設定頁啟用雲端 TTS。","selectionToolbarAria":"劃線與批註","lightboxCloseAria":"關閉圖片預覽"},"visibility":{"publicBadge":"公開","privateBadge":"私密","sharedBadge":"短碼分享中","publicReadBadge":"公開閱讀","sharedReadBadge":"專屬分享連結唯讀","togglePublicLabel":"公開到 Blog","publicHint":"未登入訪客可在首頁與分類瀏覽，並允許搜尋引擎收錄","privateHint":"僅擁有者登入可見，仍可單獨建立 /s/ 短網址分享"},"collections":{"tagFilterPrefix":"標籤篩選：","tagFilterClear":"清除篩選","tagEmpty":"找不到包含這個標籤的文章。"}}};</script>
+  <script>window.__POB__ = {"locale":"zh","prefix":"","siteTitle":"Sumi · 墨頁","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"已複製","kindLabel":{"articles":"實戰指南","curated":"精選收錄","blog":"部落格","skills":"Agent Skill"},"search":{"recommended":"推薦閱讀","emptyTitle":"沒有找到相符內容","emptyHint":"試試換一組關鍵字或縮短搜尋詞。","kwBadge":"關鍵字"},"share":{"title":"分享卡片","subtitle":"產生含 QR Code 的高畫質卡片，方便存圖或貼進筆記與社群。","copyImage":"複製圖片","downloadImage":"下載 PNG","copyLink":"複製連結","scanHint":"掃碼閱讀完整文章","footerHint":"由純瀏覽器 Canvas 繪製，不經任何第三方服務"},"reader":{"copied":"已複製","copyMdDone":"已複製整篇 Markdown 原文","listenBtn":"聽文章","resumeListen":"續聽","audioReady":"準備就緒 · 點擊正文任意段落可直接跳讀","audioPreparing":"正在準備語音伴讀…","audioPaused":"已暫停 · 點擊正文任意段落可直接跳讀","audioFollowing":"正在朗讀 · 自動居中跟隨中","audioFollowPaused":"已暫停自動跟隨 · 點「定位段落」恢復居中","audioPlayingManual":"正在朗讀 · 點擊正文任意段落可直接跳讀","speechUnsupported":"此瀏覽器不支援內建語音朗讀功能。"},"collections":{"tagFilterPrefix":"標籤篩選：","tagFilterClear":"清除篩選","tagEmpty":"找不到包含這個標籤的文章。"}}};</script>
   <script type="module" src="/js/app.js"></script>
   
 </body>

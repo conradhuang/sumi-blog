@@ -2,26 +2,34 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://blog.secondbrain.one/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://blog.secondbrain.one/blog</loc>
-    <lastmod>2026-12-30</lastmod>
-  </url>
-  <url>
-    <loc>https://blog.secondbrain.one/blog/google-hydrogen-carbon</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://blog.secondbrain.one/en</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://blog.secondbrain.one/en/blog</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
-    <loc>https://blog.secondbrain.one/en/blog/google-hydrogen-carbon</loc>
+    <loc>https://blog.secondbrain.one/en/gemini-app</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://blog.secondbrain.one/en/google-hydrogen-carbon</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://blog.secondbrain.one/gemini-app</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://blog.secondbrain.one/google-hydrogen-carbon</loc>
     <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

@@ -26,7 +26,7 @@ function drawShareCard(canvas, data, targetUrl) {
   const siteDomain =
     !data.readOnly && data.isPublic && data.pagesPublicUrl && data.pagesDomainLabel
       ? data.pagesDomainLabel
-      : window.__POB__?.siteDomain || 'sumi.conrad.myds.me';
+      : window.__POB__?.siteDomain || window.location.host || '';
   const qrUrl = targetUrl || window.location.href;
 
   ctx.fillStyle = '#f5efe3';

@@ -3,13 +3,21 @@
   <channel>
     <title>Sumi · 墨頁</title>
     <link>https://blog.secondbrain.one</link>
-    <description>Conrad 的個人知識誌與實戰筆記</description>
+    <description>知識誌、技術筆記與實戰分享</description>
     <language>zh-TW</language>
     <atom:link href="https://blog.secondbrain.one/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>如何把 Gemini App 變成專屬個人營養顧問</title>
+      <link>https://blog.secondbrain.one/gemini-app</link>
+      <guid isPermaLink="true">https://blog.secondbrain.one/gemini-app</guid>
+      <pubDate>Sat, 02 Jan 2027 08:00:00 GMT</pubDate>
+      <category>notes</category>
+      <description>一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也</description>
+    </item>
+    <item>
       <title>關於 Google 的 Hydrogen、Carbon 模型資料外洩</title>
-      <link>https://blog.secondbrain.one/blog/google-hydrogen-carbon</link>
-      <guid isPermaLink="true">https://blog.secondbrain.one/blog/google-hydrogen-carbon</guid>
+      <link>https://blog.secondbrain.one/google-hydrogen-carbon</link>
+      <guid isPermaLink="true">https://blog.secondbrain.one/google-hydrogen-carbon</guid>
       <pubDate>Wed, 30 Dec 2026 08:00:00 GMT</pubDate>
       <category>notes</category>
       <description>今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參</description>

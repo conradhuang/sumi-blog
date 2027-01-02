@@ -868,6 +868,10 @@ html[data-theme="dark"] .editor-vis-pill.is-public {
   padding: 2px 6px;
   border-radius: 6px;
 }
+.editor-url-hint.is-warn code {
+  color: var(--danger-strong);
+  background: var(--danger-bg);
+}
 .editor-recent-body {
   padding: 12px 14px;
 }

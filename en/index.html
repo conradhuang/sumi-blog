@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Sumi · Personal Essays &amp; Engineering Field Notes</title>
-  <meta name="description" content="Personal Essays &amp; Engineering Field Notes" />
+  <title>Sumi · Essays, Engineering Notes &amp; Field Guides</title>
+  <meta name="description" content="Essays, Engineering Notes &amp; Field Guides" />
   <link rel="canonical" href="https://blog.secondbrain.one/en" />
-  <meta property="og:title" content="Sumi · Personal Essays &amp; Engineering Field Notes" />
-  <meta property="og:description" content="Personal Essays &amp; Engineering Field Notes" />
+  <meta property="og:title" content="Sumi · Essays, Engineering Notes &amp; Field Guides" />
+  <meta property="og:description" content="Essays, Engineering Notes &amp; Field Guides" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://blog.secondbrain.one/en" />
   <link rel="alternate" type="application/rss+xml" title="Sumi RSS" href="/rss.xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles/main.css?v=1.15.0" />
-  <link rel="stylesheet" href="/styles/themes.css?v=1.15.0" />
+  <link rel="stylesheet" href="/styles/main.css?v=2.7.0" />
+  <link rel="stylesheet" href="/styles/themes.css?v=2.7.0" />
   <script>
     (function(){
       try {
@@ -53,7 +53,7 @@
           <a href="/en/blog" class="topnav-link">Blog</a>
         </nav>
         <div class="header-actions">
-          <button type="button" class="header-search-btn" data-open-search aria-label="Search guides, blog posts, and curated reads (⌘K)">
+          <button type="button" class="header-search-btn" data-open-search aria-label="Search articles (⌘K)">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   <span class="header-search-label">Search</span>
                   <kbd class="header-search-kbd">⌘K</kbd>
@@ -106,8 +106,32 @@
     <section class="home-timeline" aria-label="Latest Timeline">
       <h1 class="sr-only">Latest Timeline</h1>
       <div class="timeline-month-section">
+        <h2 class="timeline-month-label">2027 · 01</h2>
+        <div class="timeline-feed"><a class="timeline-entry" href="/en/gemini-app">
+            <time class="timeline-date" datetime="2027-01-02">01-02</time>
+            <span class="timeline-node" aria-hidden="true"><span class="timeline-dot dot-blog"></span></span>
+            <div class="timeline-card">
+              <div class="timeline-card-copy">
+                <div class="timeline-pills">
+                  <span class="issue-pill pill-blog">Blog</span>
+                  
+                  <span class="timeline-topic">notes</span>
+                  <span class="timeline-mins">3 min read</span>
+                  
+                </div>
+                <h3 class="timeline-title">如何把 Gemini App 變成專屬個人營養顧問</h3>
+                <p class="timeline-summary">一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也</p>
+              </div>
+              <div class="timeline-thumb"><div class="book-cover book-cover-thumb book-cover-generated" style="--cv-a:#e8efe7;--cv-b:#c1d6be;--cv-fg:#395e3a;">
+    <span class="book-spine" aria-hidden="true"></span>
+    <span class="book-cover-badge">BLOG</span>
+    <span class="book-cover-title">如何把 Gemini App 變成專屬個人營養顧問</span>
+  </div></div>
+            </div>
+          </a></div>
+      </div><div class="timeline-month-section">
         <h2 class="timeline-month-label">2026 · 12</h2>
-        <div class="timeline-feed"><a class="timeline-entry" href="/en/blog/google-hydrogen-carbon">
+        <div class="timeline-feed"><a class="timeline-entry" href="/en/google-hydrogen-carbon">
             <time class="timeline-date" datetime="2026-12-30">12-30</time>
             <span class="timeline-node" aria-hidden="true"><span class="timeline-dot dot-blog"></span></span>
             <div class="timeline-card">
@@ -135,7 +159,7 @@
   
     </main>
     <footer class="book-colophon">
-      <span>Sumi</span> · <span>Sumi · Self-hosted blog, reading notes &amp; AI workflows on Synology NAS</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+      <span>Sumi</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
     </footer>
   </div>
   
@@ -198,7 +222,7 @@
         <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search">
           <div class="search-input-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="searchInput" autocomplete="off" placeholder="Search guides, blog, curated reads, or skills…" />
+            <input type="search" id="searchInput" autocomplete="off" placeholder="Search articles, tags, or keywords…" />
             <button type="button" class="kbd-esc-btn" data-close-search>ESC</button>
           </div>
           <div class="search-results" id="searchResults"></div>
@@ -208,7 +232,7 @@
               <span><kbd>↵</kbd> Open</span>
               <span><kbd>ESC</kbd> Close</span>
             </div>
-            <span class="search-ai-pill">✦ SQLite FTS5 keyword mode</span>
+            
           </div>
         </div>
       </div>
@@ -224,7 +248,7 @@
           </div>
           
           <div class="share-card-section">
-            <div class="share-private-warn" id="sharePrivateWarn" hidden>This post is private with no active short link. Enable Public Blog or create a short link above so visitors can read it.</div>
+            
             <div class="share-canvas-wrap">
               <canvas id="shareCardCanvas" width="1080" height="1350"></canvas>
             </div>
@@ -247,7 +271,7 @@
         </figure>
       </div>
       <div class="toast-stack" id="toastStack" aria-live="polite"></div>
-  <script>window.__POB__ = {"locale":"en","prefix":"/en","siteTitle":"Sumi","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"Copied","kindLabel":{"articles":"Guide","curated":"Curated","blog":"Blog","skills":"Agent Skill"},"search":{"placeholderAi":"Search guides, blog, curated reads, or ask semantically…","placeholderKw":"Search guides, blog, curated reads, or skills…","recommended":"Recommended","emptyTitle":"No matching documents","emptyHint":"Try another keyword, or configure an embedding API in Settings for AI semantic search.","aiBadge":"AI Search","hybridBadge":"Hybrid","kwBadge":"Keyword","footerMove":"Navigate","footerOpen":"Open","footerClose":"Close","aiReady":"AI Semantic Search active","aiFallback":"SQLite FTS5 keyword mode"},"share":{"title":"Share Card","subtitle":"Generate a crisp share card with QR code to copy or save as PNG.","copyImage":"Copy Image","downloadImage":"Download PNG","copyLink":"Copy Link","scanHint":"Scan to read full guide","footerHint":"Rendered locally on Canvas — zero external services"},"reader":{"tocTitle":"Contents","tocSections":"{count} sections","readMinutes":"{minutes} min read","updated":"Updated","author":"Author","sourceRead":"Read original ↗","editArticle":"Edit","copyMarkdown":"Copy Markdown","copied":"Copied","share":"Share","shareCard":"Create Share Card","typography":"Typography settings","fontSans":"Sans","fontSerif":"Serif","sizeSmall":"A-","sizeMed":"Default","sizeLarge":"A+","widthNarrow":"Narrow","widthMed":"Balanced","widthWide":"Wide","focusBtn":"Focus","focusAria":"Toggle distraction-free focus mode","marginNotesTitle":"Margin Notes","notesBtn":"Notes","listenBtn":"Listen","resumeListen":"Resume","prevChapter":"Previous","nextChapter":"Next","related":"Further Reading","completed":"Completed","markComplete":"Mark Complete","progressLabel":"Progress","backHome":"← Back","highlightAction":"Highlight","noteAction":"Note","copyAction":"Copy","notesEmpty":"Select any text in the article to highlight or add a note.","copyAllNotes":"Copy all notes","editedNotice":"Source paragraph changed; your note is preserved","jumpTo":"Jump","editNote":"Edit note","addNote":"Add note","deleteNote":"Delete","saveNote":"Save","cancel":"Cancel","notePlaceholder":"Write a quick thought or takeaway…","endSharePrompt":"Worth keeping for later?","audioCompanionTag":"Voice Read","audioDockAria":"Audio companion mini-player","audioReady":"Ready · Tap any paragraph to jump","audioPreparing":"Preparing audio companion…","audioPaused":"Paused · Tap any paragraph to jump","audioFollowing":"Playing · Auto-following","audioFollowPaused":"Auto-scroll paused · Tap Locate to resume","audioPlayingManual":"Playing · Tap any paragraph to jump","audioAutoScroll":"Auto-scroll","audioLocate":"Locate","audioSpeedAria":"Change playback speed","audioCloseAria":"Close audio player","audioBackAria":"Back 15 seconds","audioFwdAria":"Forward 15 seconds","audioPlayPauseAria":"Play or pause","audioScrubberAria":"Playback progress","copyMdDone":"Copied full Markdown","browserSpeechTag":"Browser Speech","markedDone":"Marked as completed","unmarkedDone":"Marked as unread","copiedSelection":"Copied selection","addedHighlight":"Highlight saved","updatedNote":"Note updated","savedNote":"Note saved","deletedNote":"Note deleted","copiedAllNotes":"Copied all highlights & notes (Markdown)","speechUnsupported":"Browser speech synthesis is unavailable. Enable cloud TTS in Settings.","selectionToolbarAria":"Highlight and annotate","lightboxCloseAria":"Close image preview"},"visibility":{"publicBadge":"Public","privateBadge":"Private","sharedBadge":"Shared Link","publicReadBadge":"Public Read","sharedReadBadge":"Private Share Link","togglePublicLabel":"Publish to Public Blog","publicHint":"Visible on public home & collections and indexable by search engines","privateHint":"Owner-only unless shared via an unlisted /s/ short link"},"collections":{"tagFilterPrefix":"Filtered by tag:","tagFilterClear":"Clear filter","tagEmpty":"No articles found for this tag."}}};</script>
+  <script>window.__POB__ = {"locale":"en","prefix":"/en","siteTitle":"Sumi","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"Copied","kindLabel":{"articles":"Guide","curated":"Curated","blog":"Blog","skills":"Agent Skill"},"search":{"recommended":"Recommended","emptyTitle":"No matching documents","emptyHint":"Try another keyword or a shorter phrase.","kwBadge":"Keyword"},"share":{"title":"Share Card","subtitle":"Generate a crisp share card with QR code to copy or save as PNG.","copyImage":"Copy Image","downloadImage":"Download PNG","copyLink":"Copy Link","scanHint":"Scan to read full article","footerHint":"Rendered locally on Canvas — zero external services"},"reader":{"copied":"Copied","copyMdDone":"Copied full Markdown","listenBtn":"Listen","resumeListen":"Resume","audioReady":"Ready · Tap any paragraph to jump","audioPreparing":"Preparing audio companion…","audioPaused":"Paused · Tap any paragraph to jump","audioFollowing":"Playing · Auto-following","audioFollowPaused":"Auto-scroll paused · Tap Locate to resume","audioPlayingManual":"Playing · Tap any paragraph to jump","speechUnsupported":"This browser does not support built-in speech synthesis."},"collections":{"tagFilterPrefix":"Filtered by tag:","tagFilterClear":"Clear filter","tagEmpty":"No articles found for this tag."}}};</script>
   <script type="module" src="/js/app.js"></script>
   
 </body>

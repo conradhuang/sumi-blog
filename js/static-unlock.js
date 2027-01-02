@@ -169,7 +169,7 @@ if (payloadEl && gateEl && readerRoot && formEl && pwdInput) {
           err?.message === 'HTTPS_REQUIRED'
             ? BOOT.locale === 'en'
               ? 'Please open this page over HTTPS so WebCrypto decryption is available.'
-              : '請使用 HTTPS 網址開啟（例如 https://blog.secondbrain.one）以啟用瀏覽器解密功能。'
+              : '請使用 HTTPS 安全連線開啟此頁面，以啟用瀏覽器解密功能。'
             : BOOT.locale === 'en'
               ? 'Incorrect password. Unable to decrypt this article.'
               : '密碼錯誤，無法解密這篇文章。';

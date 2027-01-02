@@ -1,4 +1,11 @@
 import { showToast } from './app.js';
+import {
+  clampPlaybackSpeed,
+  formatPlaybackSpeed,
+  applyMediaPlaybackSpeed,
+  openPlaybackSpeedPopover,
+  closePlaybackSpeedPopover,
+} from './playback-speed.js';
 
 const DATA = window.__POB_READER__;
 const I18N_READER = window.__POB__?.i18n?.reader || {};
@@ -21,8 +28,6 @@ const closeBtn = document.getElementById('audioCloseBtn');
 const audioEl = document.getElementById('articleAudioEl');
 const bodyEl = document.getElementById('articleBody');
 
-const SPEEDS = [1, 1.1, 1.2, 1.3, 0.9];
-
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -31,9 +36,22 @@ function fmtTime(sec) {
 if (DATA && heroBtn && dock && bodyEl) {
   const isReadOnly = Boolean(DATA.readOnly);
   let manifest = DATA.audioManifest || { mode: 'browser', segments: [], totalDuration: 0 };
-  let speed = Number(localStorage.getItem('pob:audio-speed') || '1');
-  if (!SPEEDS.includes(speed)) speed = 1;
-  speedBtn.textContent = `${speed}x`;
+  let storedSpeed = null;
+  try {
+    storedSpeed = localStorage.getItem('pob:audio-speed');
+  } catch {}
+  let speed = clampPlaybackSpeed(storedSpeed);
+  let speechRateTimer = null;
+  let speechGen = 0;
+  let spokenSpeed = null;
+
+  applyMediaPlaybackSpeed(audioEl, speed);
+
+  const syncSpeedBtn = () => {
+    speedBtn.textContent = `${formatPlaybackSpeed(speed)} ▾`;
+    speedBtn.classList.toggle('is-active', speed !== 1);
+  };
+  syncSpeedBtn();
 
   let autoScroll = true;
   let userPausedScroll = false;
@@ -97,6 +115,10 @@ if (DATA && heroBtn && dock && bodyEl) {
 
   // ---- Browser Web Speech API paragraph-sync playback ----
   function stopBrowserSpeech() {
+    clearTimeout(speechRateTimer);
+    speechRateTimer = null;
+    speechGen++;
+    spokenSpeed = null;
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -104,7 +126,7 @@ if (DATA && heroBtn && dock && bodyEl) {
 
   function speakParagraphAt(idx) {
     if (!('speechSynthesis' in window)) {
-      showToast(I18N_READER.speechUnsupported || '此瀏覽器不支援內建語音朗讀，請在設定頁啟用雲端 TTS。');
+      showToast(I18N_READER.speechUnsupported || '此瀏覽器不支援內建語音朗讀功能。');
       isPlaying = false;
       setStatusText();
       return;
@@ -116,7 +138,9 @@ if (DATA && heroBtn && dock && bodyEl) {
       return;
     }
     stopBrowserSpeech();
+    const myGen = ++speechGen;
     browserIdx = idx;
+    spokenSpeed = speed;
     const seg = segs[idx];
     highlightParagraph(idx);
     curTimeEl.textContent = fmtTime(seg.start);
@@ -128,17 +152,19 @@ if (DATA && heroBtn && dock && bodyEl) {
     utter.lang = DATA.locale === 'en' ? 'en-US' : 'zh-TW';
     utter.rate = speed;
     utter.onend = () => {
-      if (!isPlaying || !browserMode) return;
+      if (myGen !== speechGen || !isPlaying || !browserMode) return;
       if (browserIdx + 1 < segs.length) {
         speakParagraphAt(browserIdx + 1);
       } else {
         isPlaying = false;
+        spokenSpeed = null;
         setStatusText();
       }
     };
     utter.onerror = (ev) => {
-      if (ev.error === 'interrupted' || ev.error === 'canceled') return;
+      if (myGen !== speechGen || ev.error === 'interrupted' || ev.error === 'canceled') return;
       isPlaying = false;
+      spokenSpeed = null;
       setStatusText();
     };
     isPlaying = true;
@@ -183,7 +209,7 @@ if (DATA && heroBtn && dock && bodyEl) {
       if (audioEl.getAttribute('src') !== manifest.audioUrl) {
         audioEl.src = manifest.audioUrl;
       }
-      audioEl.playbackRate = speed;
+      applyMediaPlaybackSpeed(audioEl, speed);
       if (resumeAt > 0 && Number.isFinite(resumeAt)) {
         audioEl.currentTime = resumeAt;
       }
@@ -212,7 +238,7 @@ if (DATA && heroBtn && dock && bodyEl) {
       }
     } else {
       if (audioEl.paused) {
-        audioEl.playbackRate = speed;
+        applyMediaPlaybackSpeed(audioEl, speed);
         audioEl.play().catch(() => {});
         isPlaying = true;
       } else {
@@ -249,16 +275,38 @@ if (DATA && heroBtn && dock && bodyEl) {
     }
   });
 
-  speedBtn.addEventListener('click', () => {
-    const nextIdx = (SPEEDS.indexOf(speed) + 1) % SPEEDS.length;
-    speed = SPEEDS[nextIdx];
-    speedBtn.textContent = `${speed}x`;
-    try { localStorage.setItem('pob:audio-speed', String(speed)); } catch {}
+  const applySpeed = (nextSpeed, { live = false } = {}) => {
+    speed = clampPlaybackSpeed(nextSpeed);
+    syncSpeedBtn();
+    try {
+      localStorage.setItem('pob:audio-speed', String(speed));
+    } catch {}
+    clearTimeout(speechRateTimer);
+    speechRateTimer = null;
     if (browserMode && isPlaying) {
-      speakParagraphAt(browserIdx);
+      if (spokenSpeed === speed) return;
+      if (live) {
+        speechRateTimer = setTimeout(() => {
+          speechRateTimer = null;
+          if (browserMode && isPlaying && spokenSpeed !== speed) speakParagraphAt(browserIdx);
+        }, 180);
+      } else {
+        speakParagraphAt(browserIdx);
+      }
     } else if (!browserMode) {
-      audioEl.playbackRate = speed;
+      applyMediaPlaybackSpeed(audioEl, speed);
     }
+  };
+
+  speedBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openPlaybackSpeedPopover({
+      anchorEl: speedBtn,
+      currentSpeed: speed,
+      preferPlacement: 'top',
+      repositionOnScroll: false,
+      onChange: applySpeed,
+    });
   });
 
   autoScrollBtn.addEventListener('click', () => {
@@ -282,6 +330,8 @@ if (DATA && heroBtn && dock && bodyEl) {
   });
 
   closeBtn.addEventListener('click', () => {
+    clearTimeout(speechRateTimer);
+    closePlaybackSpeedPopover();
     isPlaying = false;
     stopBrowserSpeech();
     audioEl.pause();
@@ -290,8 +340,9 @@ if (DATA && heroBtn && dock && bodyEl) {
     bodyEl.querySelectorAll('.is-audio-active').forEach((el) => el.classList.remove('is-audio-active'));
   });
 
-  // Pause auto-scroll if user scrolls manually via wheel/touch
-  const onManualScroll = () => {
+  // Pause auto-scroll if user scrolls manually via wheel/touch (ignore gestures inside dock or speed popover)
+  const onManualScroll = (ev) => {
+    if (ev?.target?.closest?.('#audioDock, #audioSpeedPopover')) return;
     if (isPlaying && autoScroll && !userPausedScroll) {
       userPausedScroll = true;
       autoScrollBtn.classList.remove('is-active');
@@ -325,6 +376,9 @@ if (DATA && heroBtn && dock && bodyEl) {
   });
 
   // HTML5 Audio time sync
+  audioEl.addEventListener('loadedmetadata', () => {
+    applyMediaPlaybackSpeed(audioEl, speed);
+  });
   audioEl.addEventListener('timeupdate', () => {
     const t = audioEl.currentTime || 0;
     const d = audioEl.duration || manifest.totalDuration || 1;

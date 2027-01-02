@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>關於 Google 的 Hydrogen、Carbon 模型資料外洩 · Sumi · 墨頁</title>
   <meta name="description" content="今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參" />
-  <link rel="canonical" href="https://blog.secondbrain.one/blog/google-hydrogen-carbon" />
+  <link rel="canonical" href="https://blog.secondbrain.one/google-hydrogen-carbon" />
   <meta property="og:title" content="關於 Google 的 Hydrogen、Carbon 模型資料外洩 · Sumi · 墨頁" />
   <meta property="og:description" content="今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://blog.secondbrain.one/blog/google-hydrogen-carbon" />
+  <meta property="og:url" content="https://blog.secondbrain.one/google-hydrogen-carbon" />
   <link rel="alternate" type="application/rss+xml" title="Sumi · 墨頁 RSS" href="/rss.xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles/main.css?v=1.15.0" />
-  <link rel="stylesheet" href="/styles/themes.css?v=1.15.0" />
+  <link rel="stylesheet" href="/styles/main.css?v=2.7.0" />
+  <link rel="stylesheet" href="/styles/themes.css?v=2.7.0" />
   <script>
     (function(){
       try {
@@ -53,7 +53,7 @@
           <a href="/blog" class="topnav-link is-active">部落格</a>
         </nav>
         <div class="header-actions">
-          <button type="button" class="header-search-btn" data-open-search aria-label="搜尋全站指南、部落格與精選（⌘K）">
+          <button type="button" class="header-search-btn" data-open-search aria-label="搜尋全站文章（⌘K）">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   <span class="header-search-label">搜尋</span>
                   <kbd class="header-search-kbd">⌘K</kbd>
@@ -91,7 +91,7 @@
             <span class="theme-icon-sun" aria-hidden="true">☀</span>
             <span class="theme-icon-moon" aria-hidden="true">☾</span>
           </button>
-          <a class="locale-toggle-btn desktop-only-action" href="/en/blog/google-hydrogen-carbon" data-locale-switch="en">EN</a>
+          <a class="locale-toggle-btn desktop-only-action" href="/en/google-hydrogen-carbon" data-locale-switch="en">EN</a>
           
           <button type="button" class="icon-btn mobile-nav-toggle" id="mobileNavToggle" data-mobile-nav-open aria-label="開啟導覽選單" aria-expanded="false" aria-controls="mobileNavDrawer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
@@ -118,7 +118,7 @@
           <div class="article-hero-pills">
             <span class="issue-pill pill-blog">部落格</span>
             <span class="timeline-topic">notes</span>
-            <span class="vis-pill vis-public">🌐 公開閱讀</span>
+            
           </div>
 
           <h1 class="article-title">關於 Google 的 Hydrogen、Carbon 模型資料外洩</h1>
@@ -169,7 +169,7 @@
             <button type="button" class="audio-play-hero" id="audioHeroPlayBtn">
               <span class="audio-play-icon" aria-hidden="true">▶</span>
               <span id="audioHeroLabel">聽文章</span>
-              <span class="audio-hero-meta" id="audioHeroDuration">2:02</span>
+              <span class="audio-hero-meta" id="audioHeroDuration">2:09</span>
               <span class="audio-provider-tag" id="audioProviderTag">瀏覽器朗讀</span>
             </button>
           </div>
@@ -195,10 +195,25 @@
             <span>覺得這篇值得留存？</span>
             <button type="button" class="btn-secondary" id="bottomShareBtn">產生分享卡片</button>
           </div>
-          
+          <nav class="chapter-pager" aria-label="Chapter pager">
+                  <a class="pager-card" href="/gemini-app">
+                          <span class="pager-label">← 上一章</span>
+                          <span class="pager-title">如何把 Gemini App 變成專屬個人營養顧問</span>
+                        </a>
+                  
+                </nav>
         </div>
 
-        
+        <section class="related-section">
+                <h2>延伸閱讀</h2>
+                <div class="related-grid">
+                  <a class="related-card" href="/gemini-app">
+                        <span class="issue-pill pill-blog">部落格</span>
+                        <h3>如何把 Gemini App 變成專屬個人營養顧問</h3>
+                        <p>一開始是老婆先開始使用 Gemini App 追蹤她每餐的進食，每次吃飯前，先拍張照片，上傳到 Gemini App 的一則固定對話裡，憑藉 Gemini 多模態能力，可以直接幫你判斷大約攝取了多少熱量、營養素等等。去年十一月底做完健康檢查沒多久，量到了人生新高的體重，於是我也</p>
+                      </a>
+                </div>
+              </section>
       </article>
 
       
@@ -226,22 +241,22 @@
         <div class="audio-scrubber-wrap">
           <span class="audio-time" id="audioCurTime">0:00</span>
           <input type="range" id="audioScrubber" min="0" max="100" step="0.1" value="0" aria-label="播放進度" />
-          <span class="audio-time" id="audioTotTime">2:02</span>
+          <span class="audio-time" id="audioTotTime">2:09</span>
         </div>
       </div>
       <div class="audio-dock-tools">
         <button type="button" class="audio-chip is-active" id="audioAutoScrollBtn">自動捲動</button>
         <button type="button" class="audio-chip" id="audioLocateBtn">定位段落</button>
-        <button type="button" class="audio-chip" id="audioSpeedBtn" aria-label="切換播放倍速">1x</button>
+        <button type="button" class="audio-chip" id="audioSpeedBtn" aria-label="切換播放倍速" aria-haspopup="dialog" aria-controls="audioSpeedPopover" aria-expanded="false">1x ▾</button>
       </div>
       <audio id="articleAudioEl" preload="none"></audio>
     </div>
 
-    <script>window.__POB_READER__ = {"kind":"blog","slug":"google-hydrogen-carbon","locale":"zh","title":"關於 Google 的 Hydrogen、Carbon 模型資料外洩","summary":"今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參","date":"2026-12-30","readingMinutes":1,"kindLabel":"部落格","rawMarkdown":"---\ntitle: 關於 Google 的 Hydrogen、Carbon 模型資料外洩\nsummary: 今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參\ntopic: notes\ndate: 2026-12-30\nupdatedAt: 2026-12-31\npublic: true\n---\n今天一早，就被 G 社 Hydrogen 和 Carbon 測試環境中模型程式碼外洩的新聞洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。\n\n這當然是一件壞事，落在敵對勢力的手裡，他們就多了一個可以「參考」和蒸餾的強模型，而且剝除了模型的安全防護之後，他們能拿這些更強大的模型，去攻擊其他的公司，甚至是發展下一代的武器。\n\n不過換個角度想，這本身也是一件好事，甚至這件事情如果更早一點發生就好了，比如去年。\n\n為什麼這麼說呢？因為那時候的模型還沒有那麼強，被偷了影響不會像今天那麼大；但可以提早為所有人敲響一道警鐘，至少在資安這一塊，所有公司都應該更提高警覺。很難說可以做到滴水不漏，但至少讓駭客更難入侵，或是沒辦法在單一機器上偷取到所有需要的資訊。\n\n無論如何，這道警鐘在送走 2026 年之前敲響了。\n\n今年以來，隨著模型能力的增強，已經傳出好多起資安事件，不管是 0-day 的漏洞，或是在 kernel 裡面藏了二十幾年，一直到今年才被大語言模型翻出來的 bug，銀行個資外洩，再到 G 社被偷走模型測試程式（甚至權重），已經明確告訴所有人，如果連 G 社都能被入侵，那其他公司更應該要如履薄冰，開始努力把防護牆築高了。\n\n很難想像 2027 會是什麼樣的一年，但肯定跟 2026 一樣，也會是充滿變化，不太平靜的一年。\n\n#carbon\n\n#hydrogen\n\n#google","readOnly":true,"shareMode":"public","isPublic":true,"publicUrl":"https://blog.secondbrain.one/blog/google-hydrogen-carbon","pagesPublicUrl":"","pagesSiteUrl":"","pagesDomainLabel":"","pagesConfigured":false,"pagesHasPassword":false,"pagesAutoOnPublish":false,"shareUrl":"https://blog.secondbrain.one/blog/google-hydrogen-carbon","activeShare":null,"annotations":[],"progress":null,"audioManifest":{"mode":"browser","provider":"browser","cached":false,"audioUrl":"","totalDuration":121.65,"segments":[{"id":"p-0","text":"今天一早，就被 G 社 Hydrogen 和 Carbon 測試環境中模型程式碼外洩的新聞洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。","start":0,"end":18.92},{"id":"p-1","text":"這當然是一件壞事，落在敵對勢力的手裡，他們就多了一個可以「參考」和蒸餾的強模型，而且剝除了模型的安全防護之後，他們能拿這些更強大的模型，去攻擊其他的公司，甚至是發展下一代的武器。","start":18.92,"end":37.97},{"id":"p-2","text":"不過換個角度想，這本身也是一件好事，甚至這件事情如果更早一點發生就好了，比如去年。","start":37.97,"end":46.78},{"id":"p-3","text":"為什麼這麼說呢？因為那時候的模型還沒有那麼強，被偷了影響不會像今天那麼大；但可以提早為所有人敲響一道警鐘，至少在資安這一塊，所有公司都應該更提高警覺。很難說可以做到滴水不漏，但至少讓駭客更難入侵，或是沒辦法在單一機器上偷取到所有需要的資訊。","start":46.78,"end":73.21},{"id":"p-4","text":"無論如何，這道警鐘在送走 2026 年之前敲響了。","start":73.21,"end":77.64},{"id":"p-5","text":"今年以來，隨著模型能力的增強，已經傳出好多起資安事件，不管是 0-day 的漏洞，或是在 kernel 裡面藏了二十幾年，一直到今年才被大語言模型翻出來的 bug，銀行個資外洩，再到 G 社被偷走模型測試程式（甚至權重），已經明確告訴所有人，如果連 G 社都能被入侵，那其他公司更應該要如履薄冰，開始努力把防護牆築高了。","start":77.64,"end":108.76},{"id":"p-6","text":"很難想像 2027 會是什麼樣的一年，但肯定跟 2026 一樣，也會是充滿變化，不太平靜的一年。","start":108.76,"end":117.15},{"id":"p-7","text":"carbon","start":117.15,"end":118.65},{"id":"p-8","text":"hydrogen","start":118.65,"end":120.15},{"id":"p-9","text":"google","start":120.15,"end":121.65}]},"author":"Conrad"};</script>
+    <script>window.__POB_READER__ = {"kind":"blog","slug":"google-hydrogen-carbon","locale":"zh","title":"關於 Google 的 Hydrogen、Carbon 模型資料外洩","summary":"今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參","date":"2026-12-30","readingMinutes":1,"kindLabel":"部落格","rawMarkdown":"---\ntitle: 關於 Google 的 Hydrogen、Carbon 模型資料外洩\nsummary: 今天一早的大新聞，就是被 G 社 Hydrogen 和 Carbon 的測試程式碼外洩洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。這本身當然不是一件好事，落在俄國或是中國的手裡，他們就多了一個可以「參\ntopic: notes\ndate: 2026-12-30\nupdatedAt: 2026-12-31\npublic: true\n---\n今天一早，就被 G 社 Hydrogen 和 Carbon 測試環境中模型程式碼外洩的新聞洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。\n\n這當然是一件壞事，落在敵對勢力的手裡，他們就多了一個可以「參考」和蒸餾的強模型，而且剝除了模型的安全防護之後，他們能拿這些更強大的模型，去攻擊其他的公司，甚至是發展下一代的武器。\n\n不過換個角度想，這本身也是一件好事，甚至這件事情如果更早一點發生就好了，比如去年。\n\n為什麼這麼說呢？因為那時候的模型還沒有那麼強，被偷了影響不會像今天那麼大；但可以提早為所有人敲響一道警鐘，至少在資安這一塊，所有公司都應該更提高警覺。很難說可以做到滴水不漏，但至少讓駭客更難入侵，或是沒辦法在單一機器上偷取到所有需要的資訊。\n\n無論如何，這道警鐘在送走 2026 年之前敲響了。\n\n今年以來，隨著模型能力的增強，已經傳出好多起資安事件，不管是 0-day 的漏洞，或是在 kernel 裡面藏了二十幾年，一直到今年才被大語言模型翻出來的 bug，銀行個資外洩，再到 G 社被偷走模型測試程式（甚至權重），已經明確告訴所有人，如果連 G 社都能被入侵，那其他公司更應該要如履薄冰，開始努力把防護牆築高了。\n\n很難想像 2027 會是什麼樣的一年，但肯定跟 2026 一樣，也會是充滿變化，不太平靜的一年。\n\n#carbon\n\n#hydrogen\n\n#google","readOnly":true,"shareMode":"public","isPublic":true,"publicUrl":"https://blog.secondbrain.one/google-hydrogen-carbon","pagesPublicUrl":"","pagesSiteUrl":"","pagesDomainLabel":"","pagesConfigured":false,"pagesHasPassword":false,"pagesAutoOnPublish":false,"shareUrl":"https://blog.secondbrain.one/google-hydrogen-carbon","activeShare":null,"annotations":[],"progress":null,"audioManifest":{"mode":"browser","provider":"browser","cached":false,"audioUrl":"","totalDuration":128.91,"segments":[{"id":"p-0","text":"今天一早，就被 G 社 Hydrogen 和 Carbon 測試環境中模型程式碼外洩的新聞洗板，雖然沒有明確提到關鍵的模型權重有沒有被偷，但今天稍晚就開始有人在網路上流傳疑似 Carbon 的檔案權重下載連結了。","start":0,"end":19.72},{"id":"p-1","text":"這當然是一件壞事，落在敵對勢力的手裡，他們就多了一個可以「參考」和蒸餾的強模型，而且剝除了模型的安全防護之後，他們能拿這些更強大的模型，去攻擊其他的公司，甚至是發展下一代的武器。","start":19.72,"end":40.05},{"id":"p-2","text":"不過換個角度想，這本身也是一件好事，甚至這件事情如果更早一點發生就好了，比如去年。","start":40.05,"end":49.66},{"id":"p-3","text":"為什麼這麼說呢？因為那時候的模型還沒有那麼強，被偷了影響不會像今天那麼大；但可以提早為所有人敲響一道警鐘，至少在資安這一塊，所有公司都應該更提高警覺。很難說可以做到滴水不漏，但至少讓駭客更難入侵，或是沒辦法在單一機器上偷取到所有需要的資訊。","start":49.66,"end":78.01},{"id":"p-4","text":"無論如何，這道警鐘在送走 2026 年之前敲響了。","start":78.01,"end":82.92},{"id":"p-5","text":"今年以來，隨著模型能力的增強，已經傳出好多起資安事件，不管是 0-day 的漏洞，或是在 kernel 裡面藏了二十幾年，一直到今年才被大語言模型翻出來的 bug，銀行個資外洩，再到 G 社被偷走模型測試程式（甚至權重），已經明確告訴所有人，如果連 G 社都能被入侵，那其他公司更應該要如履薄冰，開始努力把防護牆築高了。","start":82.92,"end":116.12},{"id":"p-6","text":"很難想像 2027 會是什麼樣的一年，但肯定跟 2026 一樣，也會是充滿變化，不太平靜的一年。","start":116.12,"end":125.31},{"id":"p-7","text":"carbon","start":125.31,"end":126.51},{"id":"p-8","text":"hydrogen","start":126.51,"end":127.71},{"id":"p-9","text":"google","start":127.71,"end":128.91}]},"author":"Conrad"};</script>
   
     </main>
     <footer class="book-colophon">
-      <span>Sumi · 墨頁</span> · <span>Sumi 墨頁 · 自架於 Synology NAS 的個人閱讀、筆記與 AI 工作流部落格</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+      <span>Sumi · 墨頁</span> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
     </footer>
   </div>
   
@@ -291,7 +306,7 @@
               <span class="theme-icon-moon" aria-hidden="true">☾</span>
               <span>深淺色</span>
             </button>
-            <a class="mobile-nav-pref-btn" href="/en/blog/google-hydrogen-carbon" data-locale-switch="en">
+            <a class="mobile-nav-pref-btn" href="/en/google-hydrogen-carbon" data-locale-switch="en">
               <span aria-hidden="true">🌐</span>
               <span>English</span>
             </a>
@@ -304,7 +319,7 @@
         <div class="search-dialog" role="dialog" aria-modal="true" aria-label="搜尋">
           <div class="search-input-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="searchInput" autocomplete="off" placeholder="搜尋指南、部落格、精選或 Skill 關鍵字…" />
+            <input type="search" id="searchInput" autocomplete="off" placeholder="搜尋文章標題、標籤或關鍵字…" />
             <button type="button" class="kbd-esc-btn" data-close-search>ESC</button>
           </div>
           <div class="search-results" id="searchResults"></div>
@@ -314,7 +329,7 @@
               <span><kbd>↵</kbd> 開啟</span>
               <span><kbd>ESC</kbd> 關閉</span>
             </div>
-            <span class="search-ai-pill">✦ 目前為 SQLite FTS5 本地關鍵字模式</span>
+            
           </div>
         </div>
       </div>
@@ -330,7 +345,7 @@
           </div>
           
           <div class="share-card-section">
-            <div class="share-private-warn" id="sharePrivateWarn" hidden>此文章目前為私密且尚未建立短網址，未登入者掃碼將無法閱讀；請先開啟上方「公開到 Blog」或建立短網址。</div>
+            
             <div class="share-canvas-wrap">
               <canvas id="shareCardCanvas" width="1080" height="1350"></canvas>
             </div>
@@ -353,10 +368,10 @@
         </figure>
       </div>
       <div class="toast-stack" id="toastStack" aria-live="polite"></div>
-  <script>window.__POB__ = {"locale":"zh","prefix":"","siteTitle":"Sumi · 墨頁","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"已複製","kindLabel":{"articles":"實戰指南","curated":"精選收錄","blog":"部落格","skills":"Agent Skill"},"search":{"placeholderAi":"搜尋指南、部落格、精選，或直接描述問題進行 AI 語意搜尋…","placeholderKw":"搜尋指南、部落格、精選或 Skill 關鍵字…","recommended":"推薦閱讀","emptyTitle":"沒有找到相符內容","emptyHint":"可以換一組關鍵字，或在設定頁啟用 AI 語意搜尋。","aiBadge":"AI 語意","hybridBadge":"混合命中","kwBadge":"關鍵字","footerMove":"切換","footerOpen":"開啟","footerClose":"關閉","aiReady":"AI 語意搜尋已啟用","aiFallback":"目前為 SQLite FTS5 本地關鍵字模式"},"share":{"title":"分享卡片","subtitle":"產生含 QR Code 的高畫質卡片，方便存圖或貼進筆記與社群。","copyImage":"複製圖片","downloadImage":"下載 PNG","copyLink":"複製連結","scanHint":"掃碼閱讀完整文章","footerHint":"由純瀏覽器 Canvas 繪製，不經任何第三方服務"},"reader":{"tocTitle":"本篇目錄","tocSections":"{count} 個小節","readMinutes":"約 {minutes} 分鐘閱讀","updated":"更新於","author":"作者","sourceRead":"閱讀原文 ↗","editArticle":"編輯","copyMarkdown":"複製 Markdown","copied":"已複製","share":"分享","shareCard":"產生分享卡片","typography":"閱讀排版設定","fontSans":"非襯線","fontSerif":"襯線","sizeSmall":"A-","sizeMed":"標準","sizeLarge":"A+","widthNarrow":"窄","widthMed":"適中","widthWide":"寬","focusBtn":"專注","focusAria":"切換專注閱讀模式","marginNotesTitle":"段落邊注","notesBtn":"筆記","listenBtn":"聽文章","resumeListen":"續聽","prevChapter":"上一章","nextChapter":"下一章","related":"延伸閱讀","completed":"已讀完","markComplete":"標記已讀完","progressLabel":"閱讀進度","backHome":"← 返回","highlightAction":"高亮","noteAction":"批註","copyAction":"複製","notesEmpty":"選取正文任意文字即可劃線高亮或寫批註。","copyAllNotes":"複製全部筆記","editedNotice":"原文已改動，筆記仍為你保留","jumpTo":"定位","editNote":"編輯批註","addNote":"補寫批註","deleteNote":"刪除","saveNote":"儲存","cancel":"取消","notePlaceholder":"寫下你的想法或延伸重點…","endSharePrompt":"覺得這篇值得留存？","audioCompanionTag":"語音伴讀","audioDockAria":"語音伴讀迷你播放器","audioReady":"準備就緒 · 點擊正文任意段落可直接跳讀","audioPreparing":"正在準備語音伴讀…","audioPaused":"已暫停 · 點擊正文任意段落可直接跳讀","audioFollowing":"正在朗讀 · 自動居中跟隨中","audioFollowPaused":"已暫停自動跟隨 · 點「定位段落」恢復居中","audioPlayingManual":"正在朗讀 · 點擊正文任意段落可直接跳讀","audioAutoScroll":"自動捲動","audioLocate":"定位段落","audioSpeedAria":"切換播放倍速","audioCloseAria":"關閉語音播放器","audioBackAria":"快退 15 秒","audioFwdAria":"快進 15 秒","audioPlayPauseAria":"播放或暫停","audioScrubberAria":"播放進度","copyMdDone":"已複製整篇 Markdown 原文","browserSpeechTag":"瀏覽器朗讀","markedDone":"已標記為讀完","unmarkedDone":"已取消讀完標記","copiedSelection":"已複製選取文字","addedHighlight":"已加入高亮","updatedNote":"批註已更新","savedNote":"批註已儲存","deletedNote":"已刪除筆記","copiedAllNotes":"已複製全部劃線與批註（Markdown 格式）","speechUnsupported":"此瀏覽器不支援內建語音朗讀，請在設定頁啟用雲端 TTS。","selectionToolbarAria":"劃線與批註","lightboxCloseAria":"關閉圖片預覽"},"visibility":{"publicBadge":"公開","privateBadge":"私密","sharedBadge":"短碼分享中","publicReadBadge":"公開閱讀","sharedReadBadge":"專屬分享連結唯讀","togglePublicLabel":"公開到 Blog","publicHint":"未登入訪客可在首頁與分類瀏覽，並允許搜尋引擎收錄","privateHint":"僅擁有者登入可見，仍可單獨建立 /s/ 短網址分享"},"collections":{"tagFilterPrefix":"標籤篩選：","tagFilterClear":"清除篩選","tagEmpty":"找不到包含這個標籤的文章。"}}};</script>
+  <script>window.__POB__ = {"locale":"zh","prefix":"","siteTitle":"Sumi · 墨頁","siteDomain":"blog.secondbrain.one","defaultStyle":"kyoto-codex","semanticActive":false,"isOwner":false,"staticMode":true,"i18n":{"copied":"已複製","kindLabel":{"articles":"實戰指南","curated":"精選收錄","blog":"部落格","skills":"Agent Skill"},"search":{"recommended":"推薦閱讀","emptyTitle":"沒有找到相符內容","emptyHint":"試試換一組關鍵字或縮短搜尋詞。","kwBadge":"關鍵字"},"share":{"title":"分享卡片","subtitle":"產生含 QR Code 的高畫質卡片，方便存圖或貼進筆記與社群。","copyImage":"複製圖片","downloadImage":"下載 PNG","copyLink":"複製連結","scanHint":"掃碼閱讀完整文章","footerHint":"由純瀏覽器 Canvas 繪製，不經任何第三方服務"},"reader":{"copied":"已複製","copyMdDone":"已複製整篇 Markdown 原文","listenBtn":"聽文章","resumeListen":"續聽","audioReady":"準備就緒 · 點擊正文任意段落可直接跳讀","audioPreparing":"正在準備語音伴讀…","audioPaused":"已暫停 · 點擊正文任意段落可直接跳讀","audioFollowing":"正在朗讀 · 自動居中跟隨中","audioFollowPaused":"已暫停自動跟隨 · 點「定位段落」恢復居中","audioPlayingManual":"正在朗讀 · 點擊正文任意段落可直接跳讀","speechUnsupported":"此瀏覽器不支援內建語音朗讀功能。"},"collections":{"tagFilterPrefix":"標籤篩選：","tagFilterClear":"清除篩選","tagEmpty":"找不到包含這個標籤的文章。"}}};</script>
   <script type="module" src="/js/app.js"></script>
-  <script type="module" src="/js/reader.js?v=1.15.0"></script>
-  <script type="module" src="/js/audio-player.js?v=1.15.0"></script>
-  <script type="module" src="/js/share-card.js?v=1.15.0"></script>
+  <script type="module" src="/js/reader.js?v=2.7.0"></script>
+  <script type="module" src="/js/audio-player.js?v=2.7.0"></script>
+  <script type="module" src="/js/share-card.js?v=2.7.0"></script>
 </body>
 </html>
